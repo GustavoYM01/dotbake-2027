@@ -1,3 +1,21 @@
+## Banco de dados (PostgreSQL)
+
+Use Node 22.18+ e execute `npm ci` para gerar o Prisma Client. Copie
+[.env.example](./.env.example) para `.env` e ajuste `DATABASE_URL` para um banco
+PostgreSQL do projeto. Execute `npm run db:deploy` para aplicar as migrações.
+
+Após alterar [o schema](./prisma/schema.prisma), execute
+`npm run db:migrate -- --name descricao` em desenvolvimento e depois
+`npx prisma generate`. Preserve as restrições CHECK da migração inicial:
+notas de 1 a 5, posições e porções positivas, tempos não negativos e
+quantidades positivas quando informadas. Para itens a gosto, omita a
+quantidade e use o campo note.
+
+Importe `{ prisma }` de `@/lib/prisma` apenas no servidor (Node.js).
+O schema inclui os quatro modelos básicos do Better Auth, sem ativar login.
+Ao integrar os logs, remova segredos e dados pessoais das mensagens e pilhas,
+não grave credenciais ou tokens e defina um prazo de retenção.
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
