@@ -1,5 +1,6 @@
 "use client";
 
+import { AuthHeading, AuthDescription, SubmitButton } from "./auth-ui";
 import { useRef, useState, type SubmitEvent } from "react";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound } from "lucide-react";
 import Link from "next/link";
@@ -58,35 +59,35 @@ export default function AuthForm({ register }: { register: boolean }) {
     const secret = auto.endsWith("password");
     const Icon = secret ? LockKeyhole : name === "email" ? Mail : UserRound;
     const Toggle = visible[name] ? EyeOff : Eye;
-    return <div className="field">
-      <label htmlFor={name}>{label}</label>
-      <div className="control">
+    return <div>
+      <label className="mb-[7px] block text-[15px] font-extrabold" htmlFor={name}>{label}</label>
+      <div className="flex items-center gap-3 rounded-control border-[1.5px] border-field bg-white pl-4 text-icon focus-within:border-focus focus-within:ring-3 focus-within:ring-[#ed776327] has-[[aria-invalid=true]]:border-brand">
         <Icon size={20} aria-hidden />
-        <input id={name} name={name} placeholder={placeholder} required autoComplete={auto} readOnly={busy}
+        <input className="h-12.5 min-w-0 flex-1 text-cocoa outline-none placeholder:font-medium placeholder:text-hint" id={name} name={name} placeholder={placeholder} required autoComplete={auto} readOnly={busy}
           type={secret && !visible[name] ? "password" : name === "email" ? "email" : "text"}
           aria-invalid={!!errors[name]} aria-describedby={errors[name] ? name + "-error" : undefined}
           onChange={() => setErrors({ ...errors, [name]: "", ...(name === "password" ? { confirm: "" } : {}) })} />
-        {secret && <button type="button" aria-label={(visible[name] ? "Ocultar " : "Mostrar ") + label.toLowerCase()}
+        {secret && <button className="grid size-12 cursor-pointer place-items-center hover:text-accent" type="button" aria-label={(visible[name] ? "Ocultar " : "Mostrar ") + label.toLowerCase()}
           onClick={() => setVisible({ ...visible, [name]: !visible[name] })}><Toggle size={20} /></button>}
       </div>
-      {errors[name] && <small id={name + "-error"}>{errors[name]}</small>}
+      {errors[name] && <small className="mt-[5px] block text-accent" id={name + "-error"}>{errors[name]}</small>}
     </div>;
   }
 
   return <>
-    <h1>{register ? "Crie sua conta" : "Boas-vindas!"}</h1>
-    <p>{register ? "Cadastre-se para salvar suas receitas favoritas." : "Entre para acessar suas receitas favoritas."}</p>
-    <form noValidate onSubmit={submit} onChange={clearFeedback}>
+    <AuthHeading>{register ? "Crie sua conta" : "Boas-vindas!"}</AuthHeading>
+    <AuthDescription>{register ? "Cadastre-se para salvar suas receitas favoritas." : "Entre para acessar suas receitas favoritas."}</AuthDescription>
+    <form className="mt-7 grid gap-4.5 text-left compact:mt-4.5 compact:gap-3" noValidate onSubmit={submit} onChange={clearFeedback}>
       {register && field("name", "Nome", "Seu nome", "name")}
       {field("email", "E-mail", "seu@email.com", "email")}
       {field("password", "Senha", register ? "Pelo menos 8 caracteres" : "Digite sua senha", register ? "new-password" : "current-password")}
       {register && field("confirm", "Confirmar senha", "Repita sua senha", "new-password")}
-      <button className="primary" disabled={busy}>
+      <SubmitButton disabled={busy}>
         {busy ? "Aguarde…" : register ? "Criar conta" : "Entrar"} <ArrowRight size={20} />
-      </button>
+      </SubmitButton>
     </form>
-    <footer>{register ? "Já tem uma conta? " : "Ainda não tem uma conta? "}
-      <Link href={register ? "/login" : "/cadastro"} onNavigate={clearFeedback}>{register ? "Entrar" : "Cadastre-se"}</Link>
+    <footer className="mt-6.5 text-[15px] text-muted compact:my-3">{register ? "Já tem uma conta? " : "Ainda não tem uma conta? "}
+      <Link className="font-black text-accent underline underline-offset-3" href={register ? "/login" : "/cadastro"} onNavigate={clearFeedback}>{register ? "Entrar" : "Cadastre-se"}</Link>
     </footer>
   </>;
 }
