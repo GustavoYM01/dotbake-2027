@@ -1,10 +1,10 @@
-﻿"use server";
+"use server";
 
 import { APIError } from "better-auth/api";
 import { headers } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { login, signup } from "@/lib/validation";
+import { login, signup } from "@/features/auth/validation";
 
 export async function authenticate(register: boolean, input: unknown) {
   const parsed = (register ? signup : login).safeParse(input);

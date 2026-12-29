@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { AuthDescription } from "./auth-ui";
 import { Suspense } from "react";
-import { currentName } from "./actions";
+import { currentName } from "@/features/auth/actions";
 import AuthForm from "./auth-form";
 
 async function Session({ register }: { register: boolean }) {

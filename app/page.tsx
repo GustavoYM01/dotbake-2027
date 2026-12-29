@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { currentName, logout } from "./actions";
-import { AuthDescription, AuthHeading, SubmitButton } from "./auth-ui";
+import { currentName, logout } from "@/features/auth/actions";
+import { AuthDescription, AuthHeading, SubmitButton } from "@/features/auth/components/auth-ui";
 
 async function Welcome() {
   const name = await currentName();
