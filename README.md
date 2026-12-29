@@ -11,8 +11,8 @@ As telas usam Server Actions para cadastro, login e saída. Sessões anteriores
 
 ## Banco de dados (PostgreSQL)
 
-Use Node 22.18+ e execute `npm ci` para gerar o Prisma Client. Copie
-[.env.example](./.env.example) para `.env` e ajuste `DATABASE_URL` para um banco
+Use Node 22.18+ e execute `npm ci` para gerar o Prisma Client. Crie
+`.env` na raiz do projeto e configure `DATABASE_URL` para um banco
 PostgreSQL do projeto. Execute `npm run db:deploy` para aplicar as migrações.
 
 Após alterar [o schema](./prisma/schema.prisma), execute
