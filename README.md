@@ -1,3 +1,14 @@
+## Autenticação (Better Auth)
+
+Configure `BETTER_AUTH_URL` com a origem da aplicação (localmente,
+`http://localhost:3000`) e `BETTER_AUTH_SECRET` no arquivo `.env`.
+Gere um segredo por ambiente com
+`node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`.
+Mantenha o segredo fora do Git e estável entre reinicializações.
+
+As telas usam Server Actions para cadastro, login e saída. Sessões anteriores
+à adoção do Better Auth exigem novo login, sem necessidade de trocar a senha.
+
 ## Banco de dados (PostgreSQL)
 
 Use Node 22.18+ e execute `npm ci` para gerar o Prisma Client. Copie
