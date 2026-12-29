@@ -2,6 +2,7 @@
 
 import { APIError } from "better-auth/api";
 import { headers } from "next/headers";
+import { redirect, RedirectType } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { login, signup } from "@/lib/validation";
 
@@ -23,7 +24,6 @@ export async function authenticate(register: boolean, input: unknown) {
         headers: requestHeaders,
       });
     }
-    return null;
   } catch (error) {
     if (error instanceof APIError) {
       switch (error.body?.code) {
@@ -36,6 +36,7 @@ export async function authenticate(register: boolean, input: unknown) {
     }
     return "Não foi possível acessar o serviço. Tente novamente mais tarde.";
   }
+  return null;
 }
 
 export async function currentName() {
@@ -45,4 +46,5 @@ export async function currentName() {
 
 export async function logout() {
   await auth.api.signOut({ headers: await headers() });
+  redirect("/login", RedirectType.replace);
 }

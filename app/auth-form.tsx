@@ -4,11 +4,13 @@ import { AuthHeading, AuthDescription, SubmitButton } from "./auth-ui";
 import { useRef, useState, type SubmitEvent } from "react";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast, type Id } from "react-toastify";
 import { login, signup } from "@/lib/validation";
 import { authenticate } from "./actions";
 
 export default function AuthForm({ register }: { register: boolean }) {
+  const router = useRouter();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [visible, setVisible] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
@@ -47,7 +49,10 @@ export default function AuthForm({ register }: { register: boolean }) {
     try {
       const error = await authenticate(register, data);
       if (error) showError(error);
-      else toast.success(register ? "Conta criada com sucesso!" : "Login realizado com sucesso!");
+      else {
+        toast.success(register ? "Conta criada com sucesso!" : "Login realizado com sucesso!");
+        router.replace("/");
+      }
     } catch {
       showError("Falha na conexão. Tente novamente.");
     } finally {
