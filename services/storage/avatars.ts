@@ -1,15 +1,10 @@
 import "server-only";
-import { createClient } from "@supabase/supabase-js";
+import { storageClient } from "./client";
 import { randomUUID } from "node:crypto";
 
 export function avatarStorage(userId: string) {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) return null;
-
-  const client = createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const client = storageClient();
+  if (!client) return null;
   const bucket = client.storage.from(process.env.SUPABASE_BUCKET_AVATARS || "avatars");
   const publicUrl = (path: string) => bucket.getPublicUrl(path).data.publicUrl;
 

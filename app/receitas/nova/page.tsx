@@ -1,4 +1,4 @@
-import { requireUser } from "@/features/profile/session";
+import { requireUser } from "@/features/auth/session";
 import { Editor } from "@/features/recipes/editor";
 
 export default async function NewRecipe() {

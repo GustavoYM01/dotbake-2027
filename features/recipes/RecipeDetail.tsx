@@ -8,23 +8,17 @@ import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import type { RecipeErrorCode } from "@/features/recipes/types/recipe-error";
 import { audit } from "@/lib/observability";
-import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/features/profile/session";
-import { Editor, DeleteRecipe } from "@/features/recipes/editor";
+import { findRecipe } from "./server/recipe-queries";
+import { requireUser } from "@/features/auth/session";
+import { Editor } from "./editor";
+import { DeleteRecipe } from "./components/DeleteRecipe";
 import { getCovers } from "@/features/recipes/covers";
 import { Stats, panel, primary } from "@/features/recipes/ui";
 
 export async function RecipeDetail({ params, searchParams, personal }: { params: Promise<{ id: string }>; searchParams: Promise<{ editar?: string }>; personal: boolean }) {
   const { id: authorId } = await requireUser("/receitas");
   const { id } = await params;
-  const recipe = await prisma.recipe.findFirst({
-    where: personal ? { id, authorId } : { id, isPublic: true, status: "PUBLISHED" }, include: {
-      favorites: { where: { userId: authorId }, select: { recipeId: true } },
-      author: { select: { name: true } },
-      categories: true, steps: { orderBy: { position: "asc" } },
-      ingredients: { orderBy: { position: "asc" }, include: { ingredient: true } },
-    },
-  });
+  const recipe = await findRecipe(id, authorId, personal);
   if (!recipe) {
     await audit<RecipeErrorCode>(await headers(), "/receitas", authorId).access("RECIPE_READ", { code: "RECIPE_NOT_FOUND", status: 403 });
     notFound();

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { logout } from "@/features/auth/actions";
-import { requireUser } from "@/features/profile/session";
+import { requireUser } from "@/features/auth/session";
 import { Avatar } from "@/features/profile/components/avatar";
 import { AuthDescription, AuthHeading, SubmitButton } from "@/features/auth/components/auth-ui";
 

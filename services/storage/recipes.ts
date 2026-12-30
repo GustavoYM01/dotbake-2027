@@ -1,13 +1,11 @@
 import "server-only";
-import { createClient } from "@supabase/supabase-js";
+import { storageClient } from "./client";
 import { randomUUID } from "node:crypto";
 
 function bucket() {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) throw new Error("Storage indisponível");
-  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
-    .storage.from(process.env.SUPABASE_BUCKET_RECIPES || "recipes");
+  const client = storageClient();
+  if (!client) throw new Error("Storage indisponível");
+  return client    .storage.from(process.env.SUPABASE_BUCKET_RECIPES || "recipes");
 }
 
 function owned(path: string, author: string) {

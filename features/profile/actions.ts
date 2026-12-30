@@ -3,11 +3,11 @@
 import { headers } from "next/headers";
 import type { ProfileErrorCode } from "@/features/profile/types/profile-error";
 import { audit } from "@/lib/observability";
-import { processPhoto } from "./process-photo";
+import { processPhoto } from "@/services/images/process-photo";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { avatarStorage } from "@/services/storage/avatars";
-import { requireUser } from "./session";
+import { requireUser } from "@/features/auth/session";
 import { profileSchema } from "./validation";
 
 export async function saveProfile(form: FormData) {

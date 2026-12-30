@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/features/profile/session";
+import { requireUser } from "@/features/auth/session";
 import { ProfileForm } from "@/features/profile/components/profile-form";
 
 export const metadata = { title: "Meu perfil | .bake" };

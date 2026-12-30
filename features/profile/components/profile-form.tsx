@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRef } from "react";
 import { AuthHeading, SubmitButton } from "@/features/auth/components/auth-ui";
 import { useProfile } from "../useHooks/use-profile";
-import { avatarTypes, type Profile } from "../validation";
+import { imageTypes } from "@/services/images/validation";
+import type { Profile } from "../validation";
 import { Avatar } from "./avatar";
 import { AvatarCropModal } from "./avatar-crop-modal";
 
@@ -30,7 +31,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
             <Avatar image={preview} name={name} />
             <div>
               <input
-                hidden ref={input} type="file" accept={avatarTypes.join(",")}
+                hidden ref={input} type="file" accept={imageTypes.join(",")}
                 aria-label="Escolher foto de perfil"
                 onChange={event => {
                   const file = event.target.files?.[0];

@@ -3,6 +3,7 @@
 import { isHttpErrorStatus } from "@/types/http-status";
 import { isProviderCode, type AuthErrorCode } from "@/features/auth/types/auth-error";
 import { audit, userIdForLog } from "@/lib/observability";
+import { authErrorMessage } from "./error-message";
 import { APIError } from "better-auth/api";
 import { headers } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
@@ -21,19 +22,10 @@ export async function authenticate(register: boolean, input: unknown) {
 
   const { email, password } = parsed.data;
   try {
-    if ("name" in parsed.data && typeof parsed.data.name === "string") {
-      const result = await auth.api.signUpEmail({
-        body: { email, password, name: parsed.data.name },
-        headers: requestHeaders,
-      });
-      await audit<AuthErrorCode>(requestHeaders, route, result.user.id).access(action);
-    } else {
-      const result = await auth.api.signInEmail({
-        body: { email, password },
-        headers: requestHeaders,
-      });
-      await audit<AuthErrorCode>(requestHeaders, route, result.user.id).access(action);
-    }
+    const result = "name" in parsed.data && typeof parsed.data.name === "string"
+      ? await auth.api.signUpEmail({ body: { email, password, name: parsed.data.name }, headers: requestHeaders })
+      : await auth.api.signInEmail({ body: { email, password }, headers: requestHeaders });
+    await audit<AuthErrorCode>(requestHeaders, route, result.user.id).access(action);
   } catch (error) {
     const status = error instanceof APIError ? error.statusCode : 500;
     const code = error instanceof APIError ? error.body?.code : undefined;
@@ -42,16 +34,7 @@ export async function authenticate(register: boolean, input: unknown) {
       status: isHttpErrorStatus(status) ? status : 500,
       cause: error,
     });
-    if (error instanceof APIError) {
-      switch (error.body?.code) {
-        case "INVALID_EMAIL_OR_PASSWORD":
-          return "E-mail ou senha incorretos.";
-        case "USER_ALREADY_EXISTS":
-        case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL":
-          return "Este e-mail já está cadastrado.";
-      }
-    }
-    return "Não foi possível acessar o serviço. Tente novamente mais tarde.";
+    return authErrorMessage(code);
   }
   return null;
 }

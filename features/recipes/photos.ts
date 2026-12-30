@@ -17,3 +17,7 @@ export function photoPaths(value?: string | null): string[] {
 export function encodePhotos(paths: string[]) {
   return paths.length > 1 ? JSON.stringify(paths) : paths[0] ?? null;
 }
+
+export function exceedsGalleryLimit(files: File[], retained: number) {
+  return retained + files.length > maxPhotos || files.reduce((sum, file) => sum + file.size, 0) > maxBytes;
+}

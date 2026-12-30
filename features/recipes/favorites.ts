@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
-import { requireUser } from "@/features/profile/session";
+import { requireUser } from "@/features/auth/session";
 import { prisma } from "@/lib/prisma";
 import { audit } from "@/lib/observability";
 import type { RecipeErrorCode } from "./types/recipe-error";
