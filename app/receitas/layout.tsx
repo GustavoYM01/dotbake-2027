@@ -6,7 +6,7 @@ export const metadata = { title: "Meu livro de receitas | .bake" };
 
 export default function RecipesLayout({ children }: { children: React.ReactNode }) {
   return <div className="min-h-dvh bg-[#fff6ec]">
-    <header className="border-b border-field bg-cream">
+    <header className="sticky top-0 z-30 border-b border-field bg-cream">
       <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
         <Link href="/receitas" aria-label=".bake • Início" className="h-9 w-32 bg-[url(/bake.svg)] bg-contain bg-center bg-no-repeat" />
         <div className="order-last flex w-full flex-wrap justify-center gap-3 text-sm font-black text-accent lg:order-none lg:w-auto lg:text-base">
