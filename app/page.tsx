@@ -1,17 +1,20 @@
-import { redirect } from "next/navigation";
+import Link from "next/link";
 import { Suspense } from "react";
-import { currentName, logout } from "@/features/auth/actions";
+import { logout } from "@/features/auth/actions";
+import { requireUser } from "@/features/profile/session";
+import { Avatar } from "@/features/profile/components/avatar";
 import { AuthDescription, AuthHeading, SubmitButton } from "@/features/auth/components/auth-ui";
 
 async function Welcome() {
-  const name = await currentName();
-  if (!name) redirect("/login");
+  const { name, image } = await requireUser();
 
   return (
     <>
+      <div className="mb-4 flex justify-center"><Avatar name={name} image={image ?? null} /></div>
       <AuthHeading>Olá, {name}!</AuthHeading>
       <AuthDescription>Você entrou na sua conta.</AuthDescription>
-      <form className="mt-7 grid" action={logout}>
+      <Link href="/perfil" className="mt-5 inline-block font-extrabold text-accent underline underline-offset-3">Editar perfil</Link>
+      <form className="mt-4 grid" action={logout}>
         <SubmitButton>Sair</SubmitButton>
       </form>
     </>

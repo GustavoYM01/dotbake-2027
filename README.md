@@ -63,3 +63,18 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Fotos de perfil
+
+Em `/perfil`, nome e bio são salvos no PostgreSQL mesmo sem Storage.
+Para habilitar fotos, configure no servidor, em `.env`:
+
+```dotenv
+SUPABASE_URL=https://seu-projeto.supabase.co
+SUPABASE_SECRET_KEY=
+SUPABASE_BUCKET_AVATARS=avatars
+```
+
+Preencha a chave secreta apenas no servidor, sem prefixo `NEXT_PUBLIC_`.
+Use um bucket público para leitura, sem liberar escrita aos clientes.
+O servidor aceita JPEG, PNG e WebP de até 5 MB e grava WebP de 512 × 512.
+Reinicie o servidor após configurar as variáveis.

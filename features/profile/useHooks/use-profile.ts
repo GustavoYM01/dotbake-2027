@@ -1,0 +1,68 @@
+import { useEffect, useState, type SubmitEvent } from "react";
+import { toast } from "react-toastify";
+import { saveProfile } from "../actions";
+import { avatarSchema, profileSchema, type Profile } from "../validation";
+
+export function useProfile(profile: Profile) {
+  const [name, setName] = useState(profile.name);
+  const [bio, setBio] = useState(profile.bio ?? "");
+  const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
+  const [remove, setRemove] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => () => {
+    if (photo) URL.revokeObjectURL(photo.url);
+  }, [photo]);
+
+  function selectPhoto(file: File) {
+    const result = avatarSchema.safeParse(file);
+    if (!result.success) {
+      toast.error(result.error.issues[0].message);
+      return;
+    }
+    setPhoto({ file, url: URL.createObjectURL(file) });
+    setRemove(false);
+  }
+
+  function togglePhoto() {
+    if (photo) setPhoto(null);
+    else setRemove(value => !value);
+  }
+
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const result = profileSchema.safeParse({ name, bio, photo: photo?.file ?? null, remove });
+    if (!result.success) {
+      toast.error(result.error.issues[0].message);
+      return;
+    }
+    const data = new FormData();
+    data.set("name", result.data.name);
+    data.set("bio", result.data.bio);
+    if (photo) data.set("photo", photo.file);
+    if (remove) data.set("remove", "true");
+
+    setBusy(true);
+    try {
+      const response = await saveProfile(data);
+      if (response.error) return void toast.error(response.error);
+      setName(result.data.name);
+      setBio(result.data.bio);
+      setPhoto(null);
+      setRemove(false);
+      if (response.warning) toast.warning(response.warning);
+      else toast.success("Perfil atualizado com sucesso!");
+    } catch {
+      toast.error("Não foi possível salvar. Tente novamente.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return {
+    name, setName, bio, setBio, busy, submit, selectPhoto, togglePhoto,
+    preview: remove ? null : photo?.url ?? profile.image,
+    photoAction: photo ? "Cancelar troca" : remove ? "Desfazer" : profile.image ? "Remover" : null,
+  };
+}
