@@ -7,4 +7,5 @@ export type RecipeErrorCode =
   | "RECIPE_WRITE_FAILED"
   | "COVER_DELETE_FAILED"
   | "COVER_READ_FAILED"
+  | "FAVORITE_WRITE_FAILED"
   | "RECIPE_NOT_FOUND";

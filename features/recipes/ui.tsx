@@ -13,12 +13,31 @@ export function Cover({ src }: { src?: string }) {
     </div>;
 }
 
+const difficultyLevels = { EASY: 1, MEDIUM: 2, HARD: 3 } satisfies Record<keyof typeof difficulties, number>;
+
+function DifficultyIcon({ difficulty }: { difficulty: keyof typeof difficulties }) {
+  return (
+    <svg aria-hidden="true" width="18" height="16" viewBox="0 0 18 16" className="shrink-0 text-brand">
+      {[6, 10, 14].map((height, index) => (
+        <rect key={height} x={1 + index * 6} y={15 - height} width="4" height={height} rx="1"
+          fill={index < difficultyLevels[difficulty] ? "currentColor" : "none"}
+          stroke="currentColor" strokeOpacity={index < difficultyLevels[difficulty] ? 1 : 0.45}/>
+      ))}
+    </svg>
+  );
+}
+
 export function Stats({ recipe }: { recipe: {
   prepMinutes: number; cookMinutes: number; servings: number; difficulty: keyof typeof difficulties | null;
 } }) {
   return <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-bold text-muted">
     <span className="flex items-center gap-1"><Clock3 size={16}/>{formatTime(recipe.prepMinutes + recipe.cookMinutes)}</span>
     <span className="flex items-center gap-1"><UsersRound size={16}/>{recipe.servings} {recipe.servings === 1 ? "porção" : "porções"}</span>
-    {recipe.difficulty && <span>{difficulties[recipe.difficulty]}</span>}
+    {recipe.difficulty && (
+      <span className="flex items-center gap-1.5">
+        <DifficultyIcon difficulty={recipe.difficulty}/>
+        <span><span className="sr-only">Dificuldade: </span>{difficulties[recipe.difficulty]}</span>
+      </span>
+    )}
   </div>;
 }

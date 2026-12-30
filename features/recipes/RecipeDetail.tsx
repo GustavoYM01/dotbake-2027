@@ -1,6 +1,7 @@
 import { formatTime } from "@/features/recipes/validation";
 import { Gallery } from "@/features/recipes/gallery";
 import { photoPaths } from "@/features/recipes/photos";
+import { FavoriteButton } from "./FavoriteButton";
 import Link from "next/link";
 import { ArrowLeft, Pencil } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -18,6 +19,7 @@ export async function RecipeDetail({ params, searchParams, personal }: { params:
   const { id } = await params;
   const recipe = await prisma.recipe.findFirst({
     where: personal ? { id, authorId } : { id, isPublic: true, status: "PUBLISHED" }, include: {
+      favorites: { where: { userId: authorId }, select: { recipeId: true } },
       author: { select: { name: true } },
       categories: true, steps: { orderBy: { position: "asc" } },
       ingredients: { orderBy: { position: "asc" }, include: { ingredient: true } },
@@ -50,6 +52,8 @@ export async function RecipeDetail({ params, searchParams, personal }: { params:
         <h1 className="text-3xl font-black sm:text-4xl">{recipe.title}</h1>
         <p className="text-muted">Por {recipe.author.name}</p>
         <Stats recipe={recipe}/>
+        {recipe.isPublic && recipe.status === "PUBLISHED" &&
+          <FavoriteButton id={id} title={recipe.title} saved={recipe.favorites.length > 0}/>}
         <p className="text-muted">Preparo: {formatTime(recipe.prepMinutes)} · Cozimento: {formatTime(recipe.cookMinutes)}</p>
         <p className="whitespace-pre-line">{recipe.description}</p>
         {personal && <div className="flex flex-wrap gap-5">

@@ -19,7 +19,7 @@ function normalize(text: string) {
   return text.trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 }
 
-export function RecipeSearch({ cards, initialQuery, personal }: { personal: boolean; cards: Card[]; initialQuery: string }) {
+export function RecipeSearch({ cards, initialQuery, personal, favoritesOnly }: { favoritesOnly: boolean; personal: boolean; cards: Card[]; initialQuery: string }) {
   const [query, setQuery] = useState(initialQuery);
   const input = useRef<HTMLInputElement>(null);
   const index = useMemo(() => cards.map(item => ({
@@ -95,6 +95,10 @@ export function RecipeSearch({ cards, initialQuery, personal }: { personal: bool
         <h2 className="text-2xl font-black">Nenhuma receita encontrada</h2>
         <p className="my-4 text-muted">Tente outro nome ou volte à lista completa.</p>
         <button className={secondary} onClick={reset}>Ver todas</button>
+      </> : favoritesOnly ? <>
+        <h2 className="text-2xl font-black">Você ainda não tem favoritas</h2>
+        <p className="my-4 text-muted">Toque no coração de uma receita para salvá-la aqui.</p>
+        <Link className={secondary} href="/receitas">Explorar receitas</Link>
       </> : !personal ? <>
         <h2 className="text-2xl font-black">Ainda não há receitas públicas</h2>
         <p className="my-4 text-muted">Para compartilhar uma receita, altere a visibilidade em Minhas receitas.</p>
