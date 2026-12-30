@@ -28,7 +28,7 @@ function useRecipeSubmit() {
     setBusy(true);
     try {
       const result = await changeRecipe(form);
-      if (result.error !== undefined) {
+      if ("error" in result) {
         toast.error(result.error);
         setBusy(false);
         return;
