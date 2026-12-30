@@ -7,12 +7,12 @@ type Props = {
   reset: () => void;
 };
 
-const button = "flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-full px-3 font-extrabold text-accent hover:bg-peach/50 disabled:opacity-40";
+const button = "flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2 font-extrabold text-accent hover:bg-peach/50 disabled:opacity-40";
 
 export function AvatarCropControls({ zoom, setZoom, rotate, reset }: Props) {
   return (
     <>
-      <div className="mt-3 flex items-center gap-2">
+      <div className="mt-3 short:mt-1 flex items-center gap-2">
         <button type="button" className={button} aria-label="Diminuir zoom" disabled={zoom <= 1}
           onClick={() => setZoom(Math.max(1, zoom - 0.25))}>
           <Minus size={18} />

@@ -26,10 +26,10 @@ export function AuthField({
       <label className="mb-[7px] block text-[15px] font-extrabold" htmlFor={name}>
         {label}
       </label>
-      <div className="flex items-center gap-3 rounded-control border-[1.5px] border-field bg-white pl-4 text-icon focus-within:border-focus focus-within:ring-3 focus-within:ring-[#ed776327] has-[[aria-invalid=true]]:border-brand">
+      <div className="flex items-center gap-1.5 rounded-control border-[1.5px] border-field bg-white pl-2.5 text-icon focus-within:border-focus focus-within:ring-3 focus-within:ring-[#ed776327] has-[[aria-invalid=true]]:border-brand sm:gap-3 sm:pl-4">
         <Icon size={20} aria-hidden />
         <input
-          className="h-12.5 min-w-0 flex-1 text-cocoa outline-none placeholder:font-medium placeholder:text-hint"
+          className="h-12.5 w-0 min-w-0 flex-1 scroll-my-16 text-base text-cocoa outline-none placeholder:font-medium placeholder:text-hint short:h-11"
           id={name}
           name={name}
           type={type}

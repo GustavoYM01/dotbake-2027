@@ -9,7 +9,7 @@ import { avatarTypes, type Profile } from "../validation";
 import { Avatar } from "./avatar";
 import { AvatarCropModal } from "./avatar-crop-modal";
 
-const control = "mt-1.5 w-full rounded-control border border-field bg-white px-4 py-3 font-semibold outline-none focus:border-focus focus:ring-3 focus:ring-[#ed776327]";
+const control = "mt-1.5 w-full min-w-0 scroll-my-16 text-base rounded-control border border-field bg-white px-4 py-3 font-semibold outline-none focus:border-focus focus:ring-3 focus:ring-[#ed776327]";
 
 export function ProfileForm({ profile }: { profile: Profile }) {
   const input = useRef<HTMLInputElement>(null);
@@ -24,9 +24,9 @@ export function ProfileForm({ profile }: { profile: Profile }) {
       {cropSource && (
         <AvatarCropModal source={cropSource} onApply={applyCrop} onCancel={cancelCrop} />
       )}
-      <form onSubmit={submit} noValidate className="mt-6 text-left">
-        <fieldset disabled={busy} className="grid min-w-0 gap-4">
-          <div className="flex items-center gap-5 border-b border-field pb-5">
+      <form onSubmit={submit} noValidate className="mt-6 text-left compact:mt-4">
+        <fieldset disabled={busy} className="grid min-w-0 grid-cols-1 gap-4 compact:gap-3">
+          <div className="flex items-center gap-3 border-b border-field pb-4 sm:gap-5 compact:pb-3">
             <Avatar image={preview} name={name} />
             <div>
               <input
@@ -72,7 +72,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
           </SubmitButton>
         </fieldset>
       </form>
-      <Link href="/" className="mt-5 inline-flex items-center gap-2 text-sm font-extrabold text-accent hover:underline">
+      <Link href="/" className="mt-5 inline-flex compact:mt-3 items-center gap-2 text-sm font-extrabold text-accent hover:underline">
         <ArrowLeft size={16} /> Voltar ao início
       </Link>
     </>

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export function AuthHeading({ children }: { children: ReactNode }) {
   return (
-    <h1 className="text-[34px] leading-[1.2] font-black tracking-[-1.1px] wrap-anywhere mobile:text-[30px]">
+    <h1 className="text-[clamp(1.625rem,8vw,2.125rem)] leading-[1.2] font-black tracking-[-1.1px] wrap-anywhere">
       {children}
     </h1>
   );
