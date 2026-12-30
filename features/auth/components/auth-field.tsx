@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { Eye, EyeOff, LockKeyhole, Mail, UserRound } from "lucide-react";
 import type { FieldName } from "../useHooks/use-auth-form";
 
@@ -6,16 +6,16 @@ type AuthFieldProps = {
   name: FieldName;
   label: string;
   placeholder: string;
-  autoComplete: "name" | "email" | "current-password" | "new-password";
   error?: string;
   readOnly: boolean;
   onChange: (name: FieldName) => void;
 };
 
 export function AuthField({
-  name, label, placeholder, autoComplete, error, readOnly, onChange,
+  name, label, placeholder, error, readOnly, onChange,
 }: AuthFieldProps) {
   const [visible, setVisible] = useState(false);
+  useLayoutEffect(() => () => setVisible(false), []);
   const secret = name === "password" || name === "confirm";
   const Icon = secret ? LockKeyhole : name === "email" ? Mail : UserRound;
   const Toggle = visible ? EyeOff : Eye;
@@ -34,7 +34,7 @@ export function AuthField({
           name={name}
           type={type}
           placeholder={placeholder}
-          autoComplete={autoComplete}
+          autoComplete="off"
           readOnly={readOnly}
           required
           aria-invalid={!!error}

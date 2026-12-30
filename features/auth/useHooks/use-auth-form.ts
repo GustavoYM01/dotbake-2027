@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from "react";
+import { useLayoutEffect, useRef, useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import { login, signup } from "@/features/auth/validation";
 import { useAuthFeedback } from "./use-auth-feedback";
@@ -12,6 +12,14 @@ export function useAuthForm(register: boolean, authenticate: Authenticate) {
   const { clearFeedback, showError, showSuccess } = useAuthFeedback();
   const [errors, setErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // O Next pode ocultar e reutilizar a mesma tela ao voltar do logout.
+  useLayoutEffect(() => {
+    const form = formRef.current;
+    form?.reset();
+    return () => form?.reset();
+  }, []);
 
   function changeField(name: FieldName) {
     clearFeedback();
@@ -51,6 +59,7 @@ export function useAuthForm(register: boolean, authenticate: Authenticate) {
     try {
       const error = await authenticate(register, result.data);
       if (error) return showError(error);
+      form.reset();
       showSuccess(register ? "Conta criada com sucesso!" : "Login realizado com sucesso!");
       router.replace("/");
     } catch {
@@ -60,5 +69,5 @@ export function useAuthForm(register: boolean, authenticate: Authenticate) {
     }
   }
 
-  return { busy, errors, submit, changeField, clearFeedback };
+  return { formRef, busy, errors, submit, changeField, clearFeedback };
 }

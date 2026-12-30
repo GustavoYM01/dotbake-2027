@@ -8,7 +8,7 @@ import { AuthHeading, AuthDescription, SubmitButton } from "./auth-ui";
 import { useAuthForm, type FieldName } from "../useHooks/use-auth-form";
 
 export default function AuthForm({ register }: { register: boolean }) {
-  const { busy, errors, submit, changeField, clearFeedback } = useAuthForm(register, authenticate);
+  const { formRef, busy, errors, submit, changeField, clearFeedback } = useAuthForm(register, authenticate);
 
   function fieldProps(name: FieldName) {
     return { name, error: errors[name], readOnly: busy, onChange: changeField };
@@ -20,23 +20,21 @@ export default function AuthForm({ register }: { register: boolean }) {
       <AuthDescription>
         {register ? "Cadastre-se para salvar suas receitas favoritas." : "Entre para acessar suas receitas favoritas."}
       </AuthDescription>
-      <form className="mt-5 grid grid-cols-1 gap-4 text-left sm:mt-7 sm:gap-4.5 compact:mt-4 compact:gap-3" noValidate onSubmit={submit}>
+      <form ref={formRef} autoComplete="off" className="mt-5 grid grid-cols-1 gap-4 text-left sm:mt-7 sm:gap-4.5 compact:mt-4 compact:gap-3" noValidate onSubmit={submit}>
         {register && (
-          <AuthField {...fieldProps("name")} label="Nome" placeholder="Seu nome" autoComplete="name" />
+          <AuthField {...fieldProps("name")} label="Nome" placeholder="Seu nome" />
         )}
-        <AuthField {...fieldProps("email")} label="E-mail" placeholder="seu@email.com" autoComplete="email" />
+        <AuthField {...fieldProps("email")} label="E-mail" placeholder="seu@email.com" />
         <AuthField
           {...fieldProps("password")}
           label="Senha"
           placeholder={register ? "Mínimo 8 caracteres" : "Digite sua senha"}
-          autoComplete={register ? "new-password" : "current-password"}
         />
         {register && (
           <AuthField
             {...fieldProps("confirm")}
             label="Confirmar senha"
             placeholder="Repita sua senha"
-            autoComplete="new-password"
           />
         )}
         <SubmitButton disabled={busy}>
