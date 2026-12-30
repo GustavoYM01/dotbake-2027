@@ -6,7 +6,7 @@ import { Avatar } from "@/features/profile/components/avatar";
 import { AuthDescription, AuthHeading, SubmitButton } from "@/features/auth/components/auth-ui";
 
 async function Welcome() {
-  const { name, image } = await requireUser();
+  const { name, image } = await requireUser("/");
 
   return (
     <>

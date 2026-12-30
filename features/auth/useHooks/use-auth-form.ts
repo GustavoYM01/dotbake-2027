@@ -1,3 +1,4 @@
+import { report } from "@/lib/client-events";
 import { useLayoutEffect, useRef, useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import { login, signup } from "@/features/auth/validation";
@@ -49,6 +50,7 @@ export function useAuthForm(register: boolean, authenticate: Authenticate) {
       const first = result.error.issues[0];
       const input = form.elements.namedItem(String(first.path[0]));
       if (input instanceof HTMLInputElement) input.focus();
+      report(register ? "SIGNUP_INVALID" : "LOGIN_INVALID");
       showError(first.message);
       return;
     }
@@ -63,6 +65,7 @@ export function useAuthForm(register: boolean, authenticate: Authenticate) {
       showSuccess(register ? "Conta criada com sucesso!" : "Login realizado com sucesso!");
       router.replace("/");
     } catch {
+      report("AUTH_CONNECTION");
       showError("Falha na conexão. Tente novamente.");
     } finally {
       setBusy(false);

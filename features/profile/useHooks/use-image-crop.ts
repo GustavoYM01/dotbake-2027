@@ -1,3 +1,4 @@
+import { report } from "@/lib/client-events";
 import { useRef, useState, type RefObject } from "react";
 import type { Area } from "react-easy-crop";
 import { cropImage } from "../utils/crop-image";
@@ -26,6 +27,7 @@ export function useImageCrop(onApply: (file: File) => void) {
     try {
       onApply(await cropImage(element, area, rotation));
     } catch {
+      report("PHOTO_CROP");
       setError("Não foi possível recortar a foto. Tente novamente.");
       setBusy(false);
     }
@@ -40,6 +42,9 @@ export function useImageCrop(onApply: (file: File) => void) {
     },
     setImageRef: (ref: RefObject<HTMLImageElement>) => { image.current = ref; },
     onCropAreaChange: (_: Area, pixels: Area) => setArea(pixels),
-    onImageError: () => setError("Não foi possível abrir esta imagem. Escolha outra foto."),
+    onImageError: () => {
+      report("PHOTO_OPEN");
+      setError("Não foi possível abrir esta imagem. Escolha outra foto.");
+    },
   };
 }

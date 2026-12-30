@@ -1,10 +1,18 @@
 import "server-only";
+import { cache } from "react";
+import { audit } from "@/lib/observability";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-export async function requireUser() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login");
+export const requireUser = cache(async (route: "/" | "/perfil") => {
+  const requestHeaders = await headers();
+  const session = await auth.api.getSession({ headers: requestHeaders });
+  if (!session) {
+    if (!requestHeaders.has("next-router-prefetch") && requestHeaders.get("purpose") !== "prefetch") {
+      await audit(requestHeaders, route).access(route === "/" ? "HOME" : "PROFILE", "NO_SESSION", 403);
+    }
+    redirect("/login");
+  }
   return session.user;
-}
+});

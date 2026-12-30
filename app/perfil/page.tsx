@@ -6,7 +6,7 @@ import { ProfileForm } from "@/features/profile/components/profile-form";
 export const metadata = { title: "Meu perfil | .bake" };
 
 async function Profile() {
-  const { id } = await requireUser();
+  const { id } = await requireUser("/perfil");
   const user = await prisma.user.findUniqueOrThrow({
     where: { id },
     select: { name: true, email: true, bio: true, image: true },

@@ -1,3 +1,4 @@
+import { report } from "@/lib/client-events";
 import { useEffect, useState, type SubmitEvent } from "react";
 import { toast } from "react-toastify";
 import { saveProfile } from "../actions";
@@ -22,6 +23,7 @@ export function useProfile(profile: Profile) {
   function selectPhoto(file: File) {
     const result = avatarSchema.safeParse(file);
     if (!result.success) {
+      report("PHOTO_INVALID");
       toast.error(result.error.issues[0].message);
       return;
     }
@@ -44,6 +46,7 @@ export function useProfile(profile: Profile) {
     if (busy) return;
     const result = profileSchema.safeParse({ name, bio, photo: photo?.file ?? null, remove });
     if (!result.success) {
+      report("PROFILE_INVALID");
       toast.error(result.error.issues[0].message);
       return;
     }
@@ -56,7 +59,7 @@ export function useProfile(profile: Profile) {
     setBusy(true);
     try {
       const response = await saveProfile(data);
-      if (response.error) return void toast.error(response.error);
+      if ("error" in response) return void toast.error(response.error);
       setName(result.data.name);
       setBio(result.data.bio);
       setPhoto(null);
@@ -64,6 +67,7 @@ export function useProfile(profile: Profile) {
       if (response.warning) toast.warning(response.warning);
       else toast.success("Perfil atualizado com sucesso!");
     } catch {
+      report("PROFILE_CONNECTION");
       toast.error("Não foi possível salvar. Tente novamente.");
     } finally {
       setBusy(false);
