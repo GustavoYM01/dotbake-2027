@@ -1,11 +1,10 @@
-import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/features/auth/session";
 import { ProfileForm } from "@/features/profile/components/profile-form";
 
 export const metadata = { title: "Meu perfil | .bake" };
 
-async function Profile() {
+export default async function ProfilePage() {
   const { id } = await requireUser("/perfil");
   const user = await prisma.user.findUniqueOrThrow({
     where: { id },
@@ -14,10 +13,3 @@ async function Profile() {
   return <ProfileForm profile={user} />;
 }
 
-export default function ProfilePage() {
-  return (
-    <Suspense fallback={<p role="status">Carregando perfil…</p>}>
-      <Profile />
-    </Suspense>
-  );
-}
