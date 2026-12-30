@@ -49,13 +49,6 @@ export async function changeRecipe(form: FormData) {
       if (!parsed.success) return fail("INVALID_RECIPE", "Confira os campos, as quantidades e as etapas da receita.");
       const { ingredients, steps, category, ...fields } = parsed.data;
       const isPublic = form.get("visibility") === "public";
-      if (isPublic) {
-        const text = [fields.title, fields.description, ...steps, ...ingredients.flatMap(i => [i.name, i.unit])]
-          .join(" ").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-        if (/\b(nicotina|tabaco|vape|alcool\w*|vinhos?|cervejas?|vod[kc]a|cachaca|pinga|rum|gim|gin|whisk\w*|uisque|tequila|licor\w*|conhaque|champanh\w*|espumante|caipirinha|aguardente|sake|saque|drinks?)\b/.test(text)) {
-          return fail("RESTRICTED_PUBLICATION", "Este conteúdo não pode ser compartilhado. Salve como receita privada.");
-        }
-      }
       const existing = photoPaths(current?.imageUrl);
       const removed = new Set(form.getAll("removePhoto"));
       const retained = existing.filter((_, i) => !removed.has(String(i)));
