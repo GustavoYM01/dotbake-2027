@@ -1,4 +1,6 @@
 import "server-only";
+import type { ApplicationError, ErrorContext } from "@/types/application-error";
+import type { HttpErrorStatus } from "@/types/http-status";
 import { createHmac, randomUUID } from "node:crypto";
 import { prisma } from "./prisma";
 import { auth } from "./auth";
@@ -11,13 +13,13 @@ export async function userIdForLog(headers: Headers) {
   }
 }
 
-export function audit(headers: Headers, route: string, userId?: string) {
+export function audit<Code extends string = string>(headers: Headers, route: string, userId?: string) {
   const requestId = randomUUID();
   const ip = headers.get("x-vercel-forwarded-for")?.split(",")[0].trim();
   const secret = process.env.BETTER_AUTH_SECRET;
   const ipHash = ip && secret ? createHmac("sha256", secret).update(ip).digest("hex") : undefined;
 
-  async function record(action?: string, code?: string, statusCode?: number, cause?: unknown) {
+  async function record(action?: string, code?: Code, statusCode?: HttpErrorStatus, cause?: unknown) {
     // Never persist exception messages, SQL, request bodies or raw stack paths.
     const stack = cause instanceof Error ? cause.stack?.split("\n")
       .filter(line => /^\s+at /.test(line))
@@ -43,8 +45,13 @@ export function audit(headers: Headers, route: string, userId?: string) {
     }
   }
   return {
-    access: (action: string, code?: string, status?: number, cause?: unknown) =>
-      record(action, code, status, cause),
-    error: (code: string, status?: number, cause?: unknown) => record(undefined, code, status, cause),
+    access: (action: string, failure?: ErrorContext<Code>) =>
+      record(action, failure?.code, failure?.status, failure?.cause),
+    error: ({ code, status, cause }: ErrorContext<Code>) =>
+      record(undefined, code, status, cause),
+    async fail({ code, message, status = 400, cause }: ApplicationError<Code>) {
+      await record(undefined, code, status, cause);
+      return { error: message };
+    },
   };
 }

@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import type { ProfileErrorCode } from "@/features/profile/types/profile-error";
 import { audit } from "@/lib/observability";
 import { processPhoto } from "./process-photo";
 import { revalidatePath } from "next/cache";
@@ -11,34 +12,31 @@ import { profileSchema } from "./validation";
 
 export async function saveProfile(form: FormData) {
   const { id } = await requireUser("/perfil");
-  const log = audit(await headers(), "/perfil", id);
-  async function fail(code: string, status: number, error: string, cause?: unknown) {
-    await log.error(code, status, cause);
-    return { error };
-  }
+  const log = audit<ProfileErrorCode>(await headers(), "/perfil", id);
+
   const parsed = profileSchema.safeParse({
     name: form.get("name"),
     bio: form.get("bio"),
     photo: form.get("photo"),
     remove: form.get("remove") === "true",
   });
-  if (!parsed.success) return fail("INVALID_PROFILE", 400, parsed.error.issues[0].message);
+  if (!parsed.success) return log.fail({ code: "INVALID_PROFILE", message: parsed.error.issues[0].message });
 
   const { name, bio, photo, remove } = parsed.data;
   const current = await prisma.user.findUniqueOrThrow({ where: { id }, select: { image: true } });
   const storage = photo || remove ? avatarStorage(id) : null;
   if ((photo || remove) && !storage) {
-    return fail("STORAGE_CONFIG", 500, "Configure o Supabase no servidor para alterar a foto.");
+    return log.fail({ code: "STORAGE_CONFIG", message: "Configure o Supabase no servidor para alterar a foto.", status: 500 });
   }
 
   let uploaded: string | null = null;
   if (photo && storage) {
     const processed = await processPhoto(photo);
-    if ("error" in processed) return fail("INVALID_PHOTO", 400, processed.error);
+    if ("error" in processed) return log.fail({ code: "INVALID_PHOTO", message: processed.error });
     try {
       uploaded = await storage.upload(processed.bytes);
     } catch (error) {
-      return fail("PHOTO_UPLOAD_FAILED", 502, "Não foi possível enviar a foto. Confira o bucket e tente novamente.", error);
+      return log.fail({ code: "PHOTO_UPLOAD_FAILED", message: "Não foi possível enviar a foto. Confira o bucket e tente novamente.", status: 502, cause: error });
     }
   }
 
@@ -47,7 +45,7 @@ export async function saveProfile(form: FormData) {
       await storage?.remove(url);
       return true;
     } catch (error) {
-      await log.error("PHOTO_DELETE_FAILED", 502, error);
+      await log.error({ code: "PHOTO_DELETE_FAILED", status: 502, cause: error });
       return false;
     }
   };
@@ -60,11 +58,11 @@ export async function saveProfile(form: FormData) {
     });
     if (!result.count) {
       if (uploaded) await cleanup(uploaded);
-      return fail("PROFILE_CONFLICT", 409, "O perfil mudou. Atualize a página e tente novamente.");
+      return log.fail({ code: "PROFILE_CONFLICT", message: "O perfil mudou. Atualize a página e tente novamente.", status: 409 });
     }
   } catch (error) {
     if (uploaded) await cleanup(uploaded);
-    return fail("PROFILE_SAVE_FAILED", 500, "Não foi possível salvar seu perfil.", error);
+    return log.fail({ code: "PROFILE_SAVE_FAILED", message: "Não foi possível salvar seu perfil.", status: 500, cause: error });
   }
 
   const failedRemoval = storage && current.image && !(await cleanup(current.image));

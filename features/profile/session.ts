@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import type { AuthErrorCode } from "@/features/auth/types/auth-error";
 import { audit } from "@/lib/observability";
 import { auth } from "@/lib/auth";
 import { io } from "next/cache";
@@ -13,7 +14,7 @@ export const requireUser = cache(async (route: "/" | "/perfil" | "/receitas") =>
   const session = await auth.api.getSession({ headers: requestHeaders });
   if (!session) {
     if (!requestHeaders.has("next-router-prefetch") && requestHeaders.get("purpose") !== "prefetch") {
-      await audit(requestHeaders, route).access(route === "/" ? "HOME" : route === "/perfil" ? "PROFILE" : "RECIPES", "NO_SESSION", 403);
+      await audit<AuthErrorCode>(requestHeaders, route).access(route === "/" ? "HOME" : route === "/perfil" ? "PROFILE" : "RECIPES", { code: "NO_SESSION", status: 403 });
     }
     redirect("/login");
   }

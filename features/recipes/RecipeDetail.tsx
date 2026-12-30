@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Pencil } from "lucide-react";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
+import type { RecipeErrorCode } from "@/features/recipes/types/recipe-error";
 import { audit } from "@/lib/observability";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/features/profile/session";
@@ -23,7 +24,7 @@ export async function RecipeDetail({ params, searchParams, personal }: { params:
     },
   });
   if (!recipe) {
-    await audit(await headers(), "/receitas", authorId).access("RECIPE_READ", "RECIPE_NOT_FOUND", 403);
+    await audit<RecipeErrorCode>(await headers(), "/receitas", authorId).access("RECIPE_READ", { code: "RECIPE_NOT_FOUND", status: 403 });
     notFound();
   }
   const version = recipe.updatedAt.toISOString();

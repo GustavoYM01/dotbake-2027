@@ -9,5 +9,5 @@ export const onRequestError: Instrumentation.onRequestError = async (error, requ
     if (typeof value === "string") headers.set(key, value);
   }
   const log = audit(headers, context.routePath, await userIdForLog(headers));
-  await log.error("UNHANDLED_" + context.routeType.toUpperCase(), 500, error);
+  await log.error({ code: "UNHANDLED_" + context.routeType.toUpperCase(), status: 500, cause: error });
 };

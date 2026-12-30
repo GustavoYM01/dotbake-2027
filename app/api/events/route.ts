@@ -33,6 +33,6 @@ export async function POST(request: Request) {
   const path = referer && URL.canParse(referer) ? new URL(referer).pathname : null;
   const route = routes.safeParse(path).data ?? "unknown";
   const log = audit(headers, route, await userIdForLog(headers));
-  await log.error("CLIENT_" + parsed.data);
+  await log.error({ code: "CLIENT_" + parsed.data });
   return new Response(null, { status: 204 });
 }

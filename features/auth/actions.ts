@@ -1,5 +1,7 @@
 "use server";
 
+import { isHttpErrorStatus } from "@/types/http-status";
+import { isProviderCode, type AuthErrorCode } from "@/features/auth/types/auth-error";
 import { audit, userIdForLog } from "@/lib/observability";
 import { APIError } from "better-auth/api";
 import { headers } from "next/headers";
@@ -13,7 +15,7 @@ export async function authenticate(register: boolean, input: unknown) {
   const route = register ? "/cadastro" : "/login";
   const parsed = (register ? signup : login).safeParse(input);
   if (!parsed.success) {
-    await audit(requestHeaders, route).access(action, "INVALID_INPUT", 400);
+    await audit<AuthErrorCode>(requestHeaders, route).access(action, { code: "INVALID_INPUT", status: 400 });
     return parsed.error.issues[0].message;
   }
 
@@ -24,19 +26,22 @@ export async function authenticate(register: boolean, input: unknown) {
         body: { email, password, name: parsed.data.name },
         headers: requestHeaders,
       });
-      await audit(requestHeaders, route, result.user.id).access(action);
+      await audit<AuthErrorCode>(requestHeaders, route, result.user.id).access(action);
     } else {
       const result = await auth.api.signInEmail({
         body: { email, password },
         headers: requestHeaders,
       });
-      await audit(requestHeaders, route, result.user.id).access(action);
+      await audit<AuthErrorCode>(requestHeaders, route, result.user.id).access(action);
     }
   } catch (error) {
     const status = error instanceof APIError ? error.statusCode : 500;
     const code = error instanceof APIError ? error.body?.code : undefined;
-    await audit(requestHeaders, route).access(action,
-      code && /^[A-Z_]{1,80}$/.test(code) ? code : "AUTH_ERROR", status, error);
+    await audit<AuthErrorCode>(requestHeaders, route).access(action, {
+      code: isProviderCode(code) ? code : "AUTH_ERROR",
+      status: isHttpErrorStatus(status) ? status : 500,
+      cause: error,
+    });
     if (error instanceof APIError) {
       switch (error.body?.code) {
         case "INVALID_EMAIL_OR_PASSWORD":
@@ -59,14 +64,14 @@ export async function currentName() {
 export async function logout() {
   const requestHeaders = await headers();
   const id = await userIdForLog(requestHeaders);
-  const log = audit(requestHeaders, "/", id);
+  const log = audit<AuthErrorCode>(requestHeaders, "/", id);
   try {
     await auth.api.signOut({ headers: requestHeaders });
   } catch (error) {
-    await log.access("LOGOUT", "LOGOUT_FAILED", 500, error);
+    await log.access("LOGOUT", { code: "LOGOUT_FAILED", status: 500, cause: error });
     throw error;
   }
   if (id) await log.access("LOGOUT");
-  else await log.access("LOGOUT", "NO_SESSION", 403);
+  else await log.access("LOGOUT", { code: "NO_SESSION", status: 403 });
   redirect("/login", RedirectType.replace);
 }
