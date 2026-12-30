@@ -14,7 +14,7 @@ export function Gallery({ images }: { images: string[] }) {
     <Cover src={images[current]}/>
     {images.length > 1 && <>
       {[-1, 1].map(direction => <button key={direction} type="button"
-        aria-label={direction < 0 ? "Foto anterior" : "Pr?xima foto"}
+        aria-label={direction < 0 ? "Foto anterior" : "Próxima foto"}
         className="absolute top-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-cream/95 p-2 text-brand shadow-md hover:bg-peach"
         style={direction < 0 ? { left: 8 } : { right: 8 }}
         onClick={() => move(direction)}>
@@ -28,7 +28,7 @@ export function Gallery({ images }: { images: string[] }) {
 function LocalPhoto({ file }: { file: File }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img alt="Pr?via da foto" className="size-full object-cover" ref={node => {
+    <img alt="Prévia da foto" className="size-full object-cover" ref={node => {
       if (!node) return;
       const url = URL.createObjectURL(file);
       node.src = url;
@@ -69,7 +69,7 @@ export function PhotoPicker({ saved }: { saved: string[] }) {
         const next = [...files, ...Array.from(event.target.files ?? [])];
         event.target.value = "";
         if (existing.length + next.length > maxPhotos || next.reduce((sum, f) => sum + f.size, 0) > maxBytes) {
-          toast.error("At? 6 fotos e 4 MB por envio.");
+          toast.error("Até 6 fotos e 4 MB por envio.");
           return;
         }
         setFiles(next);

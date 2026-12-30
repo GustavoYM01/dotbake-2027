@@ -5,7 +5,7 @@ import { currentName } from "@/features/auth/actions";
 import AuthForm from "./auth-form";
 
 async function Session({ register }: { register: boolean }) {
-  if (await currentName()) redirect("/");
+  if (await currentName()) redirect("/receitas");
   return <AuthForm register={register} />;
 }
 

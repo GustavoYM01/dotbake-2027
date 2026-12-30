@@ -31,7 +31,7 @@ export async function changeRecipe(form: FormData) {
   let savedId = id;
   try {
     const current = id ? await prisma.recipe.findFirst({
-      where: { id, authorId }, select: { updatedAt: true, imageUrl: true },
+      where: { id, authorId }, select: { updatedAt: true, imageUrl: true, isPublic: true },
     }) : null;
     if ((id || deleting) && !current) {
       await log.access("RECIPE_WRITE", "RECIPE_NOT_FOUND", 403);
@@ -48,13 +48,21 @@ export async function changeRecipe(form: FormData) {
       const parsed = parseRecipe(form);
       if (!parsed.success) return fail("INVALID_RECIPE", "Confira os campos, as quantidades e as etapas da receita.");
       const { ingredients, steps, category, ...fields } = parsed.data;
+      const isPublic = form.get("visibility") === "public";
+      if (isPublic) {
+        const text = [fields.title, fields.description, ...steps, ...ingredients.flatMap(i => [i.name, i.unit])]
+          .join(" ").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+        if (/\b(nicotina|tabaco|vape|alcool\w*|vinhos?|cervejas?|vod[kc]a|cachaca|pinga|rum|gim|gin|whisk\w*|uisque|tequila|licor\w*|conhaque|champanh\w*|espumante|caipirinha|aguardente|sake|saque|drinks?)\b/.test(text)) {
+          return fail("RESTRICTED_PUBLICATION", "Este conteúdo não pode ser compartilhado. Salve como receita privada.");
+        }
+      }
       const existing = photoPaths(current?.imageUrl);
       const removed = new Set(form.getAll("removePhoto"));
       const retained = existing.filter((_, i) => !removed.has(String(i)));
       previous = existing.filter(path => !retained.includes(path));
       const files = form.getAll("photos").filter((file): file is File => file instanceof File && !!file.size);
       if (files.length + retained.length > maxPhotos || files.reduce((n, file) => n + file.size, 0) > maxBytes) {
-        return fail("GALLERY_LIMIT", "At? 6 fotos e 4 MB por envio.");
+        return fail("GALLERY_LIMIT", "Até 6 fotos e 4 MB por envio.");
       }
       const buffers: Buffer[] = [];
       for (const file of files) {
@@ -67,13 +75,14 @@ export async function changeRecipe(form: FormData) {
         for (const bytes of buffers) uploaded.push(await uploadCover(authorId, bytes));
       } catch (error) {
         await Promise.all(uploaded.map(cleanup));
-        return fail("COVER_UPLOAD_FAILED", "N?o foi poss?vel enviar as fotos. Tente novamente.", 502, error);
+        return fail("COVER_UPLOAD_FAILED", "Não foi possível enviar as fotos. Tente novamente.", 502, error);
       }
       const slug = category.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
       const data = {
         ...fields, imageUrl: encodePhotos([...retained, ...uploaded]),
-        status: "PUBLISHED" as const,
-        publishedAt: current ? undefined : new Date(),
+        isPublic,
+        status: isPublic ? "PUBLISHED" as const : "DRAFT" as const,
+        publishedAt: isPublic ? (current?.isPublic ? undefined : new Date()) : null,
         categories: { connectOrCreate: { where: { slug }, create: { slug, name: category } } },
         ingredients: { create: ingredients.map(({ name, quantity, unit }, position) => ({
           position: position + 1, quantity, unit, ingredient: { connectOrCreate: { where: { name }, create: { name } } },
@@ -96,5 +105,6 @@ export async function changeRecipe(form: FormData) {
   }
   await Promise.all(previous.map(cleanup));
   revalidatePath("/receitas", "layout");
-  return { url: deleting ? "/receitas" : "/receitas/" + savedId };
+  revalidatePath("/minhas-receitas", "layout");
+  return { url: deleting ? "/minhas-receitas" : "/minhas-receitas/" + savedId };
 }

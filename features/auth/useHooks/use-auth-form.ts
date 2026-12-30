@@ -63,7 +63,7 @@ export function useAuthForm(register: boolean, authenticate: Authenticate) {
       if (error) return showError(error);
       form.reset();
       showSuccess(register ? "Conta criada com sucesso!" : "Login realizado com sucesso!");
-      router.replace("/");
+      router.replace("/receitas");
     } catch {
       report("AUTH_CONNECTION");
       showError("Falha na conexão. Tente novamente.");

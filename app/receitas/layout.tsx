@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, CircleUserRound, LogOut, Plus } from "lucide-react";
+import { BookOpen, Compass, CircleUserRound, LogOut, Plus } from "lucide-react";
 import { logout } from "@/features/auth/actions";
 
 export const metadata = { title: "Meu livro de receitas | .bake" };
@@ -8,13 +8,14 @@ export default function RecipesLayout({ children }: { children: React.ReactNode 
   return <div className="min-h-dvh bg-[#fff6ec]">
     <header className="border-b border-field bg-cream">
       <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
-        <Link href="/" aria-label=".bake • Início" className="h-9 w-32 bg-[url(/bake.svg)] bg-contain bg-center bg-no-repeat" />
-        <div className="order-last flex w-full justify-center gap-5 text-sm font-black text-accent sm:order-none sm:w-auto sm:text-base">
-          <Link className="flex items-center gap-2 hover:underline" href="/receitas"><BookOpen size={18}/>Minhas receitas</Link>
+        <Link href="/receitas" aria-label=".bake • Início" className="h-9 w-32 bg-[url(/bake.svg)] bg-contain bg-center bg-no-repeat" />
+        <div className="order-last flex w-full flex-wrap justify-center gap-3 text-sm font-black text-accent md:order-none md:w-auto md:text-base">
+          <Link className="flex items-center gap-2 hover:underline" href="/receitas"><Compass size={18}/>Explorar</Link>
+          <Link className="flex items-center gap-2 hover:underline" href="/minhas-receitas"><BookOpen size={18}/>Minhas receitas</Link>
           <Link className="flex items-center gap-1 hover:underline" href="/receitas/nova"><Plus size={18}/>Nova receita</Link>
         </div>
         <div className="flex items-center gap-4">
-          <Link href="/perfil" aria-label="Meu perfil"><CircleUserRound /></Link>
+          <Link href="/perfil" aria-label="Meu perfil" className="flex items-center gap-1.5 text-sm font-extrabold"><CircleUserRound /><span className="hidden sm:inline">Perfil</span></Link>
           <form action={logout}><button aria-label="Sair" className="flex cursor-pointer items-center gap-2 text-sm"><LogOut size={19}/>Sair</button></form>
         </div>
       </nav>

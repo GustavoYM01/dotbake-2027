@@ -97,6 +97,7 @@ model Recipe {
   prepMinutes Int
   cookMinutes Int                @default(0)
   difficulty  Difficulty?
+  isPublic    Boolean            @default(false)
   status      RecipeStatus       @default(DRAFT)
   publishedAt DateTime?
   createdAt   DateTime           @default(now())
@@ -110,6 +111,7 @@ model Recipe {
 
   @@index([authorId, createdAt])
   @@index([status, publishedAt])
+  @@index([isPublic, createdAt])
 }
 
 model Category {

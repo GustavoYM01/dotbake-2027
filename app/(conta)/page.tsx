@@ -13,7 +13,7 @@ async function Welcome() {
       <div className="mb-4 flex justify-center"><Avatar name={name} image={image ?? null} /></div>
       <AuthHeading>Olá, {name}!</AuthHeading>
       <AuthDescription>Você entrou na sua conta.</AuthDescription>
-      <Link href="/receitas" className="mt-6 block rounded-control bg-brand px-5 py-3 font-black text-white hover:bg-brand-dark">Minhas receitas</Link>
+      <Link href="/minhas-receitas" className="mt-6 block rounded-control bg-brand px-5 py-3 font-black text-white hover:bg-brand-dark">Minhas receitas</Link>
       <Link href="/perfil" className="mt-5 inline-block font-extrabold text-accent underline underline-offset-3">Editar perfil</Link>
       <form className="mt-4 grid" action={logout}>
         <SubmitButton>Sair</SubmitButton>

@@ -13,6 +13,7 @@ const input = "mt-1 block w-full min-w-0 rounded-control border border-field bg-
 const heading = "mb-5 flex items-center gap-2 text-xl font-black text-accent";
 type Ingredient = { name: string; quantity: string; unit: string };
 type Initial = {
+  isPublic: boolean;
   id: string; version: string; title: string; description: string; category?: string;
   difficulty: string | null; servings: number; prepMinutes: number; cookMinutes: number;
   ingredients: Ingredient[]; steps: string[]; photos: string[];
@@ -125,7 +126,7 @@ export function Editor({ recipe }: { recipe?: Initial }) {
   const ingredients = useRows(recipe?.ingredients ?? [blank], blank);
   const steps = useRows(recipe?.steps ?? [""], "");
   const { busy, submit } = useRecipeSubmit();
-  const back = recipe ? "/receitas/" + recipe.id : "/receitas";
+  const back = recipe ? "/minhas-receitas/" + recipe.id : "/minhas-receitas";
 
   return <form onSubmit={submit} className="mx-auto max-w-4xl space-y-6 font-extrabold">
     <Link href={back} className="inline-flex items-center gap-2 text-accent"><ArrowLeft size={18}/>Voltar</Link>
@@ -170,9 +171,18 @@ export function Editor({ recipe }: { recipe?: Initial }) {
       </div>)}
       <button className={secondary} type="button" disabled={steps.rows.length >= 60} onClick={steps.add}><Plus size={17}/>Adicionar etapa</button>
     </section>
+    <section className={panel}>
+      <label className="block">Visibilidade
+        <select className={input + " recipe-select"} name="visibility" defaultValue={recipe?.isPublic ? "public" : "private"}>
+          <option value="private">Privada</option>
+          <option value="public">Pública</option>
+        </select>
+      </label>
+      <p className="mt-2 text-sm font-semibold text-muted">Só você vê as privadas. As públicas aparecem em Explorar com seu nome e as fotos da receita para todas as pessoas conectadas.</p>
+    </section>
     <div className="flex flex-wrap justify-end gap-3">
       <Link className={secondary} href={back}>Cancelar</Link>
-      <button className={primary} disabled={busy}>{busy ? "Salvando…" : recipe ? "Salvar alterações" : "Publicar receita"}</button>
+      <button className={primary} disabled={busy}>{busy ? "Salvando…" : recipe ? "Salvar alterações" : "Salvar receita"}</button>
     </div>
   </form>;
 }
