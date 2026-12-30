@@ -7,16 +7,23 @@ import { AuthHeading, SubmitButton } from "@/features/auth/components/auth-ui";
 import { useProfile } from "../useHooks/use-profile";
 import { avatarTypes, type Profile } from "../validation";
 import { Avatar } from "./avatar";
+import { AvatarCropModal } from "./avatar-crop-modal";
 
 const control = "mt-1.5 w-full rounded-control border border-field bg-white px-4 py-3 font-semibold outline-none focus:border-focus focus:ring-3 focus:ring-[#ed776327]";
 
 export function ProfileForm({ profile }: { profile: Profile }) {
   const input = useRef<HTMLInputElement>(null);
-  const { name, setName, bio, setBio, busy, submit, selectPhoto, togglePhoto, preview, photoAction } = useProfile(profile);
+  const {
+    name, setName, bio, setBio, busy, submit, selectPhoto, togglePhoto,
+    preview, photoAction, cropSource, applyCrop, cancelCrop,
+  } = useProfile(profile);
 
   return (
     <>
       <AuthHeading>Meu perfil</AuthHeading>
+      {cropSource && (
+        <AvatarCropModal source={cropSource} onApply={applyCrop} onCancel={cancelCrop} />
+      )}
       <form onSubmit={submit} noValidate className="mt-6 text-left">
         <fieldset disabled={busy} className="grid min-w-0 gap-4">
           <div className="flex items-center gap-5 border-b border-field pb-5">

@@ -7,6 +7,7 @@ export function useProfile(profile: Profile) {
   const [name, setName] = useState(profile.name);
   const [bio, setBio] = useState(profile.bio ?? "");
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
+  const [cropSource, setCropSource] = useState<string | null>(null);
   const [remove, setRemove] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -14,13 +15,22 @@ export function useProfile(profile: Profile) {
     if (photo) URL.revokeObjectURL(photo.url);
   }, [photo]);
 
+  useEffect(() => () => {
+    if (cropSource) URL.revokeObjectURL(cropSource);
+  }, [cropSource]);
+
   function selectPhoto(file: File) {
     const result = avatarSchema.safeParse(file);
     if (!result.success) {
       toast.error(result.error.issues[0].message);
       return;
     }
+    setCropSource(URL.createObjectURL(file));
+  }
+
+  function applyCrop(file: File) {
     setPhoto({ file, url: URL.createObjectURL(file) });
+    setCropSource(null);
     setRemove(false);
   }
 
@@ -62,6 +72,7 @@ export function useProfile(profile: Profile) {
 
   return {
     name, setName, bio, setBio, busy, submit, selectPhoto, togglePhoto,
+    cropSource, applyCrop, cancelCrop: () => setCropSource(null),
     preview: remove ? null : photo?.url ?? profile.image,
     photoAction: photo ? "Cancelar troca" : remove ? "Desfazer" : profile.image ? "Remover" : null,
   };
