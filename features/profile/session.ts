@@ -5,12 +5,12 @@ import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-export const requireUser = cache(async (route: "/" | "/perfil") => {
+export const requireUser = cache(async (route: "/" | "/perfil" | "/receitas") => {
   const requestHeaders = await headers();
   const session = await auth.api.getSession({ headers: requestHeaders });
   if (!session) {
     if (!requestHeaders.has("next-router-prefetch") && requestHeaders.get("purpose") !== "prefetch") {
-      await audit(requestHeaders, route).access(route === "/" ? "HOME" : "PROFILE", "NO_SESSION", 403);
+      await audit(requestHeaders, route).access(route === "/" ? "HOME" : route === "/perfil" ? "PROFILE" : "RECIPES", "NO_SESSION", 403);
     }
     redirect("/login");
   }

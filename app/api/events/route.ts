@@ -3,7 +3,7 @@ import { events } from "@/lib/client-events";
 import { audit, userIdForLog } from "@/lib/observability";
 
 const schema = z.enum(events);
-const routes = z.enum(["/", "/login", "/cadastro", "/perfil"]);
+const routes = z.enum(["/", "/login", "/cadastro", "/perfil", "/receitas", "/receitas/nova"]);
 const counts = new Map<string, number>();
 let minute = 0;
 
