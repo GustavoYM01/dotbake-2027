@@ -6,13 +6,15 @@ import { auth } from "@/lib/auth";
 import { audit } from "@/lib/observability";
 import { prisma } from "@/lib/prisma";
 import { verificationCode } from "./validation";
-import { issueCode, pendingCookie, pendingUser } from "./verification";
+import { pendingCookie, sendSignupCode } from "./pending-signup";
+import { issueCode, pendingUser } from "./verification";
 
-const expired = { error: "Solicitação expirada. Volte ao login para continuar." };
+const expired = { error: "Solicitação expirada. Reinicie o cadastro ou faça login." };
 
 export async function resendCode() {
   const user = await pendingUser();
-  return user ? issueCode(user) : expired;
+  if (!user) return expired;
+  return "draft" in user ? sendSignupCode(user.draft) : issueCode(user);
 }
 
 export async function confirmCode(input: string) {
@@ -21,8 +23,19 @@ export async function confirmCode(input: string) {
   const parsed = verificationCode.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const requestHeaders = await headers();
-  const log = audit(requestHeaders, "/verificar-email", user.id);
+  const log = audit(requestHeaders, "/verificar-email", "id" in user ? user.id : undefined);
   try {
+    if ("draft" in user) {
+      const signup = await auth.api.confirmSignup({
+        headers: requestHeaders, body: { cookie: user.cookie, otp: parsed.data },
+      });
+      if ("error" in signup) throw new APIError("BAD_REQUEST", { code: signup.error, message: "Código inválido" });
+      (await cookies()).delete(pendingCookie);
+      const registered = audit(requestHeaders, "/verificar-email", signup.userId);
+      await registered.access("SIGNUP");
+      await registered.access("EMAIL_VERIFIED");
+      return { success: true };
+    }
     const result = await auth.api.verifyEmailOTP({
       headers: requestHeaders, body: { email: user.email, otp: parsed.data },
     });

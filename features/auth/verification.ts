@@ -5,12 +5,16 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { audit } from "@/lib/observability";
 
-export const pendingCookie = "dotbake-verification";
+import { pendingCookie, readDraft } from "./pending-signup";
 const lifetime = 1800;
 
 export async function pendingUser() {
   const ticket = (await cookies()).get(pendingCookie)?.value;
   if (!ticket) return null;
+  if (ticket.startsWith("signup:")) {
+    const draft = await readDraft(ticket);
+    return draft ? { draft, cookie: ticket, email: draft.email } : null;
+  }
   const pending = await prisma.verification.findFirst({
     where: { id: `ticket:${ticket}`, expiresAt: { gt: new Date() } },
   });
@@ -21,12 +25,9 @@ export async function pendingUser() {
   });
 }
 
-export async function beginVerification(email: string, signupId?: string) {
+export async function beginVerification(email: string) {
   const user = await prisma.user.findUnique({ where: { email }, select: { id: true, emailVerified: true } });
-  // O Better Auth pode devolver um usuário simulado em um cadastro repetido.
-  if (!user || user.emailVerified || (signupId && signupId !== user.id)) {
-    return "Não foi possível concluir o cadastro. Se já tem uma conta, faça login.";
-  }
+  if (!user || user.emailVerified) return "Faça login novamente.";
   const ticket = randomUUID();
   await prisma.verification.create({ data: {
     id: `ticket:${ticket}`, identifier: `pending:${user.id}`, value: user.id,
@@ -36,7 +37,6 @@ export async function beginVerification(email: string, signupId?: string) {
     httpOnly: true, sameSite: "lax", path: "/", maxAge: lifetime,
     secure: process.env.BETTER_AUTH_URL?.startsWith("https://"),
   });
-  if (signupId) await audit(await headers(), "/cadastro", user.id).access("SIGNUP");
   await issueCode({ id: user.id, email });
   return { pending: true };
 }

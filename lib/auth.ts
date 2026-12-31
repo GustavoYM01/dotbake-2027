@@ -1,4 +1,9 @@
 ﻿import "server-only";
+import { createAuthEndpoint } from "better-auth/api";
+import { setSessionCookie } from "better-auth/cookies";
+import { completeSignup, readDraft } from "@/features/auth/pending-signup";
+import { verificationCode } from "@/features/auth/validation";
+import { z } from "zod";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { hashPassword, verifyPassword } from "better-auth/crypto";
@@ -41,6 +46,26 @@ export const auth = betterAuth({
     },
   },
   plugins: [
+    {
+      id: "confirmed-signup",
+      endpoints: {
+        confirmSignup: createAuthEndpoint.serverOnly({
+          method: "POST",
+          body: z.object({ cookie: z.string(), otp: verificationCode }),
+        }, async ctx => {
+          const draft = await readDraft(ctx.body.cookie);
+          if (!draft) return { error: "OTP_EXPIRED" };
+          const result = await completeSignup(draft, ctx.body.otp);
+          if (typeof result === "string") return { error: result };
+          const adapter = ctx.context.internalAdapter;
+          const user = await adapter.findUserById(result.id);
+          if (!user) throw new Error("Cadastro não encontrado");
+          const session = await adapter.createSession(user.id);
+          await setSessionCookie(ctx, { session, user });
+          return { userId: user.id };
+        }),
+      },
+    },
     emailOTP({
       otpLength: 6,
       expiresIn: 300,

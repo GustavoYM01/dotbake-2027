@@ -7,6 +7,7 @@ import { authErrorMessage } from "./error-message";
 import { APIError } from "better-auth/api";
 import { headers } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
+import { startSignup } from "./pending-signup";
 import { beginVerification } from "./verification";
 import { auth } from "@/lib/auth";
 import { login, signup } from "@/features/auth/validation";
@@ -23,10 +24,11 @@ export async function authenticate(register: boolean, input: unknown) {
 
   const { email, password } = parsed.data;
   try {
-    const result = "name" in parsed.data && typeof parsed.data.name === "string"
-      ? await auth.api.signUpEmail({ body: { email, password, name: parsed.data.name }, headers: requestHeaders })
-      : await auth.api.signInEmail({ body: { email, password }, headers: requestHeaders });
-    if (register) return await beginVerification(email, result.user.id);
+    if ("name" in parsed.data && typeof parsed.data.name === "string") {
+      const hash = await (await auth.$context).password.hash(password);
+      return await startSignup(email, parsed.data.name, hash);
+    }
+    const result = await auth.api.signInEmail({ body: { email, password }, headers: requestHeaders });
     await audit<AuthErrorCode>(requestHeaders, route, result.user.id).access(action);
   } catch (error) {
     const status = error instanceof APIError ? error.statusCode : 500;
