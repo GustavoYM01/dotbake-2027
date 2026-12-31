@@ -5,7 +5,7 @@ import { cookies, headers } from "next/headers";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { audit } from "@/lib/observability";
-import { sendVerificationCode } from "@/services/email/verification";
+import { deliveryFailure, sendVerificationCode } from "@/services/email/verification";
 
 export const pendingCookie = "dotbake-verification";
 const duration = 1800;
@@ -78,7 +78,7 @@ export async function sendSignupCode(draft: Draft) {
     return { success: true };
   } catch (cause) {
     await prisma.verification.updateMany({ where: { id, value }, data: { expiresAt: new Date() } });
-    return log.fail({ code: "OTP_SEND_FAILED", status: 502, cause, message: "Falha ao enviar o código. Tente novamente em um minuto." });
+    return log.fail({ ...deliveryFailure(cause), message: "Falha ao enviar o código. Tente novamente em um minuto." });
   }
 }
 

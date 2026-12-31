@@ -1,4 +1,5 @@
 import "server-only";
+import { deliveryFailure } from "@/services/email/verification";
 import { randomUUID } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { auth } from "@/lib/auth";
@@ -58,6 +59,6 @@ export async function issueCode(user: { id: string; email: string }) {
     return { success: true };
   } catch (cause) {
     await prisma.verification.deleteMany({ where: { identifier: `email-verification-otp-${user.email}` } });
-    return log.fail({ code: "OTP_SEND_FAILED", status: 502, cause, message: "Falha no envio. Tente reenviar em um minuto." });
+    return log.fail({ ...deliveryFailure(cause), message: "Falha no envio. Tente reenviar em um minuto." });
   }
 }

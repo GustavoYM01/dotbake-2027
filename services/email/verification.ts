@@ -1,8 +1,37 @@
 import "server-only";
+import { isHttpErrorStatus } from "@/types/http-status";
+
+function setting(value?: string) {
+  return value?.trim().replace(/^(['"])(.*)\1$/, "$2").trim();
+}
+
+const reasons = new Set([
+  "missing_api_key", "invalid_api_key", "restricted_api_key", "suspended_api_key",
+  "invalid_permission", "validation_error", "rate_limit_exceeded", "email_above_quota",
+  "daily_quota_exceeded", "monthly_quota_exceeded", "application_error", "internal_server_error",
+]);
+
+class DeliveryError extends Error {
+  constructor(readonly reason: string, readonly status: number) {
+    super(reason);
+  }
+}
+
+export function deliveryFailure(cause: unknown) {
+  const reason = cause instanceof DeliveryError ? cause.reason
+    : cause instanceof Error && cause.name === "TimeoutError" ? "timeout" : "network";
+  const status = cause instanceof DeliveryError ? cause.status : reason === "timeout" ? 504 : 502;
+  const code = "OTP_SEND_FAILED_" + reason.toUpperCase();
+  console.error(code, { status });
+  return { code, status: isHttpErrorStatus(status) ? status : 502 as const, cause };
+}
 
 export async function sendVerificationCode(email: string, otp: string) {
-  const { RESEND_API_KEY, EMAIL_FROM } = process.env;
-  if (!RESEND_API_KEY || !EMAIL_FROM) throw new Error("Configuração de e-mail ausente");
+  const RESEND_API_KEY = setting(process.env.RESEND_API_KEY);
+  const EMAIL_FROM = setting(process.env.EMAIL_FROM);
+  if (!RESEND_API_KEY) throw new DeliveryError("missing_api_key", 500);
+  if (!EMAIL_FROM) throw new DeliveryError("missing_sender", 500);
+  if (!/^re_\S+$/.test(RESEND_API_KEY)) throw new DeliveryError("key_format", 500);
   const subject = "Confirme seu e-mail no .bake";
   const notice = "O código expira em 5 minutos. Não compartilhe com ninguém. Se não solicitou este código, ignore este e-mail.";
   const response = await fetch("https://api.resend.com/emails", {
@@ -22,5 +51,10 @@ export async function sendVerificationCode(email: string, otp: string) {
         </div></div>`,
     }),
   });
-  if (!response.ok) throw new Error("Falha no envio de e-mail");
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    // Não registrar a resposta bruta: pode conter dados do destinatário.
+    const reason = reasons.has(body?.name) ? body.name : "http_error";
+    throw new DeliveryError(reason, response.status);
+  }
 }
