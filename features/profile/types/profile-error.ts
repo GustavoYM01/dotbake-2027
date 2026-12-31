@@ -1,4 +1,5 @@
 export type ProfileErrorCode =
+  | "ACCOUNT_DELETE_FAILED"
   | "INVALID_PROFILE"
   | "STORAGE_CONFIG"
   | "INVALID_PHOTO"

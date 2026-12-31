@@ -8,6 +8,7 @@ import { useProfile } from "../useHooks/use-profile";
 import { imageTypes } from "@/services/images/validation";
 import type { Profile } from "../validation";
 import { Avatar } from "./avatar";
+import { DeleteAccount } from "./delete-account";
 import { AvatarCropModal } from "./avatar-crop-modal";
 
 const control = "mt-1.5 w-full min-w-0 scroll-my-16 text-base rounded-control border border-field bg-white px-4 py-3 font-semibold outline-none focus:border-focus focus:ring-3 focus:ring-[#ed776327]";
@@ -73,6 +74,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
           </SubmitButton>
         </fieldset>
       </form>
+      <DeleteAccount disabled={busy} />
       <Link href="/" className="mt-5 inline-flex compact:mt-3 items-center gap-2 text-sm font-extrabold text-accent hover:underline">
         <ArrowLeft size={16} /> Voltar ao início
       </Link>

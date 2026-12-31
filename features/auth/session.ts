@@ -12,7 +12,7 @@ export const requireUser = cache(async (route: "/" | "/perfil" | "/receitas") =>
   await io();
   const requestHeaders = await headers();
   const session = await auth.api.getSession({ headers: requestHeaders });
-  if (!session) {
+  if (!session?.user.emailVerified) {
     if (!requestHeaders.has("next-router-prefetch") && requestHeaders.get("purpose") !== "prefetch") {
       await audit<AuthErrorCode>(requestHeaders, route).access(route === "/" ? "HOME" : route === "/perfil" ? "PROFILE" : "RECIPES", { code: "NO_SESSION", status: 403 });
     }

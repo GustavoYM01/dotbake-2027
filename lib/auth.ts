@@ -2,6 +2,8 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { hashPassword, verifyPassword } from "better-auth/crypto";
+import { emailOTP } from "better-auth/plugins/email-otp";
+import { sendVerificationCode } from "@/services/email/verification";
 import { nextCookies } from "better-auth/next-js";
 import { scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
@@ -15,6 +17,7 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql", transaction: true }),
   emailAndPassword: {
     enabled: true,
+    requireEmailVerification: true,
     minPasswordLength: 8,
     maxPasswordLength: 128,
     password: {
@@ -31,5 +34,23 @@ export const auth = betterAuth({
       },
     },
   },
-  plugins: [nextCookies()],
+  emailVerification: {
+    autoSignInAfterVerification: true,
+    async beforeEmailVerification(user) {
+      await prisma.session.deleteMany({ where: { userId: user.id } });
+    },
+  },
+  plugins: [
+    emailOTP({
+      otpLength: 6,
+      expiresIn: 300,
+      allowedAttempts: 5,
+      storeOTP: "hashed",
+      async sendVerificationOTP({ email, otp, type }) {
+        if (type !== "email-verification") throw new Error("Tipo de código inválido");
+        await sendVerificationCode(email, otp);
+      },
+    }),
+    nextCookies(),
+  ],
 });

@@ -6,7 +6,7 @@ import { useAuthFeedback } from "./use-auth-feedback";
 
 export type FieldName = keyof typeof signup.shape;
 type FieldErrors = Partial<Record<FieldName, string>>;
-type Authenticate = (register: boolean, input: unknown) => Promise<string | null>;
+type Authenticate = typeof import("../actions").authenticate;
 
 export function useAuthForm(register: boolean, authenticate: Authenticate) {
   const router = useRouter();
@@ -60,7 +60,12 @@ export function useAuthForm(register: boolean, authenticate: Authenticate) {
     setBusy(true);
     try {
       const error = await authenticate(register, result.data);
-      if (error) return showError(error);
+      if (typeof error === "string") return showError(error);
+      if (error?.pending) {
+        form.reset();
+        router.replace("/verificar-email");
+        return;
+      }
       form.reset();
       showSuccess(register ? "Conta criada com sucesso!" : "Login realizado com sucesso!");
       router.replace("/receitas");

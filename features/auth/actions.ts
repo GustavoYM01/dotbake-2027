@@ -7,6 +7,7 @@ import { authErrorMessage } from "./error-message";
 import { APIError } from "better-auth/api";
 import { headers } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
+import { beginVerification } from "./verification";
 import { auth } from "@/lib/auth";
 import { login, signup } from "@/features/auth/validation";
 
@@ -25,10 +26,12 @@ export async function authenticate(register: boolean, input: unknown) {
     const result = "name" in parsed.data && typeof parsed.data.name === "string"
       ? await auth.api.signUpEmail({ body: { email, password, name: parsed.data.name }, headers: requestHeaders })
       : await auth.api.signInEmail({ body: { email, password }, headers: requestHeaders });
+    if (register) return await beginVerification(email, result.user.id);
     await audit<AuthErrorCode>(requestHeaders, route, result.user.id).access(action);
   } catch (error) {
     const status = error instanceof APIError ? error.statusCode : 500;
     const code = error instanceof APIError ? error.body?.code : undefined;
+    if (!register && code === "EMAIL_NOT_VERIFIED") return beginVerification(email);
     await audit<AuthErrorCode>(requestHeaders, route).access(action, {
       code: isProviderCode(code) ? code : "AUTH_ERROR",
       status: isHttpErrorStatus(status) ? status : 500,
@@ -41,7 +44,7 @@ export async function authenticate(register: boolean, input: unknown) {
 
 export async function currentName() {
   const session = await auth.api.getSession({ headers: await headers() });
-  return session?.user.name;
+  return session?.user.emailVerified ? session.user.name : undefined;
 }
 
 export async function logout() {

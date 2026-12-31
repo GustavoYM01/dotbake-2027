@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 function bucket() {
   const client = storageClient();
   if (!client) throw new Error("Storage indisponível");
-  return client    .storage.from(process.env.SUPABASE_BUCKET_RECIPES || "recipes");
+  return client.storage.from(process.env.SUPABASE_BUCKET_RECIPES || "recipes");
 }
 
 function owned(path: string, author: string) {
@@ -20,9 +20,15 @@ export async function uploadCover(author: string, bytes: Buffer) {
 }
 
 export async function removeCover(author: string, path: string) {
-  if (!owned(path, author)) return;
-  const { error } = await bucket().remove([path]);
-  if (error) throw error;
+  return removeCovers(author, [path]);
+}
+
+export async function removeCovers(author: string, paths: string[]) {
+  const files = paths.filter(path => owned(path, author));
+  for (let i = 0; i < files.length; i += 100) {
+    const { error } = await bucket().remove(files.slice(i, i + 100));
+    if (error) throw error;
+  }
 }
 
 export async function coverUrls(author: string, paths: (string | null)[]) {
