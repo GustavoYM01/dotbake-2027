@@ -10,7 +10,7 @@ import { difficulties } from "./validation";
 const select = "recipe-select mt-1 w-full min-w-0 rounded-control border border-field bg-white px-2 text-sm font-bold focus:border-focus";
 
 
-export function RecipeSearch({ cards, initialQuery, personal, favoritesOnly }: { favoritesOnly: boolean; personal: boolean; cards: Card[]; initialQuery: string }) {
+export function RecipeSearch({ cards, initialQuery, personal, favoritesOnly, guest }: { guest: boolean; favoritesOnly: boolean; personal: boolean; cards: Card[]; initialQuery: string }) {
   const {
     query, input, change, category, setCategory, categories,
     difficulty, setDifficulty, order, setOrder, reset, results,
@@ -61,6 +61,10 @@ export function RecipeSearch({ cards, initialQuery, personal, favoritesOnly }: {
         <h2 className="text-2xl font-black">Você ainda não tem favoritas</h2>
         <p className="my-4 text-muted">Toque no coração de uma receita para salvá-la aqui.</p>
         <Link className={secondary} href="/receitas">Explorar receitas</Link>
+      </> : guest ? <>
+        <h2 className="text-2xl font-black">Ainda não há receitas publicadas na web</h2>
+        <p className="my-4 text-muted">Entre para explorar as receitas compartilhadas com a comunidade.</p>
+        <Link className={secondary} href="/login">Entrar</Link>
       </> : !personal ? <>
         <h2 className="text-2xl font-black">Ainda não há receitas públicas</h2>
         <p className="my-4 text-muted">Para compartilhar uma receita, altere a visibilidade em Minhas receitas.</p>

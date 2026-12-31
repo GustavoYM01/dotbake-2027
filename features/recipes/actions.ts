@@ -42,7 +42,7 @@ export async function changeRecipe(form: FormData) {
       const staged = await photos.stage(form, photoPaths(current?.imageUrl));
       if ("error" in staged) return staged;
       previous = staged.previous;
-      const data = recipeData(parsed.data, staged.imageUrl, form.get("visibility") === "public", !!current?.isPublic);
+      const data = recipeData(parsed.data, staged.imageUrl, !!current?.isPublic);
       const saved = current
         ? await prisma.recipe.update({ where, data: {
             ...data,
@@ -58,6 +58,8 @@ export async function changeRecipe(form: FormData) {
     return log.fail({ code: "RECIPE_WRITE_FAILED", message: "Não foi possível salvar a alteração. Atualize a página e tente novamente.", status: 500, cause: error });
   }
   await photos.discard(previous);
+  revalidatePath("/");
+  revalidatePath("/receita/[id]", "page");
   revalidatePath("/receitas", "layout");
   revalidatePath("/minhas-receitas", "layout");
   return { url: deleting ? "/minhas-receitas" : "/minhas-receitas/" + savedId };

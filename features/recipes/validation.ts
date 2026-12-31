@@ -24,6 +24,7 @@ function minutes(form: FormData, name: string) {
 }
 
 export const recipeSchema = z.object({
+  visibility: z.enum(["private", "public", "web"]).default("private"),
   title: z.string("Informe o nome da receita.").trim().min(1, "Informe o nome da receita.")
     .min(2, "O nome da receita deve ter pelo menos 2 caracteres.").max(120, "Use até 120 caracteres no nome da receita."),
   description: z.string().trim().max(600, "Use até 600 caracteres na descrição.").default(""),
@@ -45,7 +46,13 @@ export const recipeSchema = z.object({
   })).min(1, "Adicione pelo menos um ingrediente.").max(80, "Use até 80 ingredientes."),
   steps: z.array(z.string().trim().min(1, "Descreva a etapa do modo de preparo.")
     .max(1500, "Use até 1500 caracteres por etapa.")).min(1, "Adicione uma etapa.").max(60, "Use até 60 etapas."),
-});
+}).refine(recipe => {
+  if (recipe.visibility !== "web") return true;
+  const text = [recipe.title, recipe.description, ...recipe.steps,
+    ...recipe.ingredients.flatMap(item => [item.name, item.unit])]
+    .join(" ").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  return !/\b(nicotina|tabaco|vape|alcool\w*|vinhos?|cervejas?|vod[kc]a|cachaca|pinga|rum|gim|gin|whisk\w*|uisque|tequila|licor\w*|conhaque|champanh\w*|espumante|caipirinha|aguardente|sake|saque)\b/.test(text);
+}, { path: ["visibility"], message: "A publicação na web é reservada a receitas para todas as idades." });
 
 export function parseRecipe(form: FormData) {
   const amounts = form.getAll("quantity");

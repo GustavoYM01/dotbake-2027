@@ -26,12 +26,13 @@ export function Editor({ recipe }: { recipe?: RecipeDraft }) {
     <Steps steps={recipe?.steps}/>
     <section className={panel}>
       <label className="block">Visibilidade
-        <select className={input + " recipe-select"} name="visibility" defaultValue={recipe?.isPublic ? "public" : "private"}>
+        <select className={input + " recipe-select"} name="visibility" defaultValue={recipe?.onWeb ? "web" : recipe?.isPublic ? "public" : "private"}>
           <option value="private">Privada</option>
-          <option value="public">Pública</option>
+          <option value="public">Comunidade (com login)</option>
+          <option value="web">Pública na web</option>
         </select>
       </label>
-      <p className="mt-2 text-sm font-semibold text-muted">Só você vê as privadas. As públicas aparecem em Explorar com seu nome e as fotos da receita para todas as pessoas conectadas.</p>
+      <p className="mt-2 text-sm font-semibold text-muted">Só você vê as privadas. Na comunidade, é preciso entrar para ver. Na web, qualquer pessoa poderá ver a receita, seu nome e as fotos, inclusive em buscadores.</p>
     </section>
     <div className="flex flex-wrap justify-end gap-3">
       <Link className={secondary} href={back}>Cancelar</Link>

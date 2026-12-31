@@ -9,7 +9,7 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
 };
 
-export const metadata = { title: ".bake | Receitas", icons: { icon: "/bake.svg" } };
+export const metadata = { robots: { index: false, follow: false }, title: ".bake | Receitas", icons: { icon: "/bake.svg" } };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

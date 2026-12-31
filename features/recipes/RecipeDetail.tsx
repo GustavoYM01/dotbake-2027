@@ -1,3 +1,4 @@
+import { RecipeSchema } from "./RecipeSchema";
 import { formatTime } from "@/features/recipes/validation";
 import { Gallery } from "@/features/recipes/gallery";
 import { photoPaths } from "@/features/recipes/photos";
@@ -15,12 +16,12 @@ import { DeleteRecipe } from "./components/DeleteRecipe";
 import { getCovers } from "@/features/recipes/covers";
 import { Stats, panel, primary } from "@/features/recipes/ui";
 
-export async function RecipeDetail({ params, searchParams, personal }: { params: Promise<{ id: string }>; searchParams: Promise<{ editar?: string }>; personal: boolean }) {
-  const { id: authorId } = await requireUser("/receitas");
+export async function RecipeDetail({ params, searchParams, personal, guest = false }: { guest?: boolean; params: Promise<{ id: string }>; searchParams: Promise<{ editar?: string }>; personal: boolean }) {
+  const authorId = guest && !personal ? null : (await requireUser("/receitas")).id;
   const { id } = await params;
   const recipe = await findRecipe(id, authorId, personal);
   if (!recipe) {
-    await audit<RecipeErrorCode>(await headers(), "/receitas", authorId).access("RECIPE_READ", { code: "RECIPE_NOT_FOUND", status: 403 });
+    if (authorId) await audit<RecipeErrorCode>(await headers(), "/receitas", authorId).access("RECIPE_READ", { code: "RECIPE_NOT_FOUND", status: 403 });
     notFound();
   }
   const version = recipe.updatedAt.toISOString();
@@ -32,13 +33,14 @@ export async function RecipeDetail({ params, searchParams, personal }: { params:
     name: row.ingredient.name, quantity: row.quantity?.toString().replace(".", ",") ?? "", unit: row.unit ?? "",
   }));
   if (personal && (await searchParams).editar === "1") return <Editor key={id + version} recipe={{
-    id, version, isPublic: recipe.isPublic, title: recipe.title, category, photos,
+    id, version, onWeb: recipe.onWeb, isPublic: recipe.isPublic, title: recipe.title, category, photos,
     description: recipe.description ?? "", servings: recipe.servings, difficulty: recipe.difficulty,
     prepMinutes: recipe.prepMinutes, cookMinutes: recipe.cookMinutes, ingredients,
     steps: recipe.steps.map(step => step.instruction),
   }}/>;
   return <article className="mx-auto max-w-4xl space-y-6 wrap-anywhere">
-    <Link className="inline-flex items-center gap-2 font-black text-accent" href={personal ? "/minhas-receitas" : "/receitas"}><ArrowLeft size={18}/>{personal ? "Minhas receitas" : "Explorar"}</Link>
+    {guest && <RecipeSchema recipe={recipe} />}
+    <Link className="inline-flex items-center gap-2 font-black text-accent" href={personal ? "/minhas-receitas" : guest ? "/" : "/receitas"}><ArrowLeft size={18}/>{personal ? "Minhas receitas" : "Explorar"}</Link>
     <div className={panel + " grid items-center gap-6 sm:grid-cols-[15rem_1fr]"}>
       <Gallery images={photos.filter(Boolean)}/>
       <div className="space-y-4">
@@ -46,7 +48,7 @@ export async function RecipeDetail({ params, searchParams, personal }: { params:
         <h1 className="text-3xl font-black sm:text-4xl">{recipe.title}</h1>
         <p className="text-muted">Por {recipe.author.name}</p>
         <Stats recipe={recipe}/>
-        {recipe.isPublic && recipe.status === "PUBLISHED" &&
+        {!guest && recipe.isPublic && recipe.status === "PUBLISHED" &&
           <FavoriteButton id={id} title={recipe.title} saved={recipe.favorites.length > 0}/>}
         <p className="text-muted">Preparo: {formatTime(recipe.prepMinutes)} · Cozimento: {formatTime(recipe.cookMinutes)}</p>
         <p className="whitespace-pre-line">{recipe.description}</p>

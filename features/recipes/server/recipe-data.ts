@@ -4,15 +4,15 @@ import type { recipeSchema } from "../validation";
 type RecipeInput = z.output<typeof recipeSchema>;
 
 export function recipeData(
-  { ingredients, steps, category, ...fields }: RecipeInput,
+  { ingredients, steps, category, visibility, ...fields }: RecipeInput,
   imageUrl: string | null,
-  isPublic: boolean,
   wasPublic: boolean,
 ) {
+  const isPublic = visibility !== "private";
   const slug = category.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   return {
     ...fields, imageUrl,
-    isPublic,
+    isPublic, onWeb: visibility === "web",
     status: isPublic ? "PUBLISHED" as const : "DRAFT" as const,
     publishedAt: isPublic ? (wasPublic ? undefined : new Date()) : null,
     categories: { connectOrCreate: { where: { slug }, create: { slug, name: category } } },

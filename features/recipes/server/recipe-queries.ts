@@ -1,26 +1,33 @@
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 
-function visibility(authorId: string, personal: boolean) {
+export const webVisibility = { isPublic: true, status: "PUBLISHED", onWeb: true } as const;
+
+function visibility(authorId: string | null, personal: boolean) {
+  if (!authorId) {
+    if (personal) throw new Error("Sessão obrigatória");
+    return webVisibility;
+  }
   return personal ? { authorId } : { isPublic: true, status: "PUBLISHED" as const };
 }
 
-function viewerRelations(userId: string) {
+function viewerRelations(userId: string | null) {
   return {
-    favorites: { where: { userId }, select: { recipeId: true } },
+    favorites: { where: userId ? { userId } : { OR: [] }, select: { recipeId: true } },
     author: { select: { name: true } },
   };
 }
 
-export function listRecipes(authorId: string, personal: boolean, favoritesOnly: boolean) {
+export function listRecipes(authorId: string | null, personal: boolean, favoritesOnly: boolean) {
   return prisma.recipe.findMany({
     where: {
       ...visibility(authorId, personal),
-      ...(!personal && favoritesOnly && { favorites: { some: { userId: authorId } } }),
+      ...(authorId && !personal && favoritesOnly && { favorites: { some: { userId: authorId } } }),
     },
     orderBy: { createdAt: "desc" },
     select: {
       ...viewerRelations(authorId),
-      authorId: true, isPublic: true, status: true,
+      authorId: true, onWeb: true, isPublic: true, status: true,
       id: true, title: true, imageUrl: true, updatedAt: true,
       prepMinutes: true, cookMinutes: true, servings: true, difficulty: true,
       categories: { select: { name: true }, take: 1 },
@@ -28,7 +35,7 @@ export function listRecipes(authorId: string, personal: boolean, favoritesOnly: 
   });
 }
 
-export function findRecipe(id: string, authorId: string, personal: boolean) {
+export const findRecipe = cache(async (id: string, authorId: string | null, personal: boolean) => {
   return prisma.recipe.findFirst({
     where: { id, ...visibility(authorId, personal) },
     include: {
@@ -37,4 +44,4 @@ export function findRecipe(id: string, authorId: string, personal: boolean) {
       ingredients: { orderBy: { position: "asc" }, include: { ingredient: true } },
     },
   });
-}
+});

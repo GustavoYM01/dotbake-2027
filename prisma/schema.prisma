@@ -97,6 +97,7 @@ model Recipe {
   prepMinutes Int
   cookMinutes Int                @default(0)
   difficulty  Difficulty?
+  onWeb       Boolean            @default(false)
   isPublic    Boolean            @default(false)
   status      RecipeStatus       @default(DRAFT)
   publishedAt DateTime?

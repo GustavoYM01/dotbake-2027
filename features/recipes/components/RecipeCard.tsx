@@ -7,7 +7,7 @@ import { DeleteRecipe } from "./DeleteRecipe";
 
 interface RecipeCardProps {
   recipe: Awaited<ReturnType<typeof listRecipes>>[number];
-  base: "/minhas-receitas" | "/receitas";
+  base: "/minhas-receitas" | "/receitas" | "/receita";
   cover?: string;
 }
 
@@ -23,11 +23,11 @@ export function RecipeCard({ recipe: r, base, cover }: RecipeCardProps) {
         <Stats recipe={r}/>
       </div>
     </Link>
-    {r.isPublic && r.status === "PUBLISHED" &&
+    {base !== "/receita" && r.isPublic && r.status === "PUBLISHED" &&
       <FavoriteButton compact id={r.id} title={r.title} saved={r.favorites.length > 0}/>}
     {personal && <div className="mx-5 flex items-center justify-between border-t border-field py-3">
       <Link prefetch={false} href={base + "/" + r.id + "?editar=1"} className="flex items-center gap-2 font-black text-accent"><Pencil size={16}/>Editar</Link>
-      <span className="text-xs text-muted">{r.isPublic ? "Pública" : "Privada"}</span>
+      <span className="text-xs text-muted">{r.onWeb ? "Na web" : r.isPublic ? "Comunidade" : "Privada"}</span>
       <DeleteRecipe id={r.id} version={r.updatedAt.toISOString()} title={r.title}/>
     </div>}
   </article>;
