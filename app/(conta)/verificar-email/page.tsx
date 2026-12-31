@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { signupTiming } from "@/features/auth/pending-signup";
@@ -8,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 
 export const metadata = { title: "Verificar e-mail | .bake" };
 
-async function Challenge() {
+export default async function VerifyEmail() {
   await io();
   const user = await pendingUser();
   if (!user) redirect("/login");
@@ -27,8 +26,4 @@ async function Challenge() {
   ]);
   return <VerificationForm email={masked} expires={code?.expiresAt.getTime() ?? 0}
     retry={cooldown?.expiresAt.getTime() ?? 0} />;
-}
-
-export default function VerifyEmail() {
-  return <Suspense fallback={<p role="status">Carregando…</p>}><Challenge /></Suspense>;
 }
