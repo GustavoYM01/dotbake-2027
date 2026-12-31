@@ -11,10 +11,10 @@ import { input } from "./components/field-styles";
 import { panel, primary, secondary } from "./ui";
 
 export function Editor({ recipe }: { recipe?: RecipeDraft }) {
-  const { busy, submit } = useRecipeSubmit();
+  const { busy, submit, clearError } = useRecipeSubmit();
   const back = recipe ? "/minhas-receitas/" + recipe.id : "/minhas-receitas";
 
-  return <form onSubmit={submit} className="mx-auto max-w-4xl space-y-6 font-extrabold">
+  return <form noValidate onSubmit={submit} onInput={clearError} className="mx-auto max-w-4xl space-y-6 font-extrabold">
     <Link href={back} className="inline-flex items-center gap-2 text-accent"><ArrowLeft size={18}/>Voltar</Link>
     <h1 className="text-3xl font-black sm:text-4xl">{recipe ? "Editar receita" : "Nova receita"}</h1>
     {recipe && <>

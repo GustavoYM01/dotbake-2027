@@ -24,21 +24,27 @@ function minutes(form: FormData, name: string) {
 }
 
 export const recipeSchema = z.object({
-  title: z.string().trim().min(2).max(120),
-  description: z.string().trim().max(600),
-  servings: z.coerce.number().int().min(1).max(999),
-  prepMinutes: z.coerce.number().int().min(1).max(10080),
-  cookMinutes: z.coerce.number().int().min(0).max(10080),
-  difficulty: z.enum(["EASY", "MEDIUM", "HARD"]),
-  category: z.enum(categories),
+  title: z.string("Informe o nome da receita.").trim().min(1, "Informe o nome da receita.")
+    .min(2, "O nome da receita deve ter pelo menos 2 caracteres.").max(120, "Use até 120 caracteres no nome da receita."),
+  description: z.string().trim().max(600, "Use até 600 caracteres na descrição.").default(""),
+  servings: z.coerce.number("Informe o número de porções.").int("Informe um número inteiro de porções.")
+    .min(1, "Informe pelo menos uma porção.").max(999, "Informe no máximo 999 porções."),
+  prepMinutes: z.number("Informe o tempo de preparo.").int("O preparo deve corresponder a minutos inteiros.")
+    .min(1, "O preparo deve durar pelo menos 1 minuto.").max(10080, "O preparo não pode ultrapassar 168 horas."),
+  cookMinutes: z.number("Informe o tempo de cozimento. Use 0 se não houver.")
+    .int("O cozimento deve corresponder a minutos inteiros.").min(0, "O tempo de cozimento não pode ser negativo.")
+    .max(10080, "O cozimento não pode ultrapassar 168 horas."),
+  difficulty: z.enum(["EASY", "MEDIUM", "HARD"], "Escolha a dificuldade."),
+  category: z.enum(categories, "Escolha a categoria."),
   ingredients: z.array(z.object({
-    name: z.string().trim().min(1).max(120),
-    quantity: z.string().trim().regex(/^(?:\d{1,8}(?:[.,]\d{1,4})?)?$/)
+    name: z.string().trim().min(1, "Informe o nome do ingrediente.").max(120, "Use até 120 caracteres no ingrediente."),
+    quantity: z.string().trim().regex(/^(?:\d{1,8}(?:[.,]\d{1,4})?)?$/, "Informe uma quantidade válida, como 1 ou 0,5.")
       .transform(value => value ? value.replace(",", ".") : null)
-      .refine(value => value === null || Number(value) > 0),
-    unit: z.string().trim().max(40),
-  })).min(1).max(80),
-  steps: z.array(z.string().trim().min(1).max(1500)).min(1).max(60),
+      .refine(value => value === null || Number(value) > 0, "A quantidade deve ser maior que zero."),
+    unit: z.string("Escolha a unidade.").trim().max(40, "Unidade inválida."),
+  })).min(1, "Adicione pelo menos um ingrediente.").max(80, "Use até 80 ingredientes."),
+  steps: z.array(z.string().trim().min(1, "Descreva a etapa do modo de preparo.")
+    .max(1500, "Use até 1500 caracteres por etapa.")).min(1, "Adicione uma etapa.").max(60, "Use até 60 etapas."),
 });
 
 export function parseRecipe(form: FormData) {
