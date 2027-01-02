@@ -67,7 +67,7 @@ export async function RecipeDetail({ params, searchParams, personal, guest = fal
     </div>
     <div className={panel + " grid gap-8 sm:grid-cols-[2fr_3fr]"}>
       <section><h2 className="mb-4 text-2xl font-black text-accent">Ingredientes</h2>
-        <ul className="list-disc space-y-3 pl-5 marker:text-brand">{ingredients.map((item,i) => <li key={i}><strong className="text-accent">{item.quantity} {item.quantity && item.unit !== item.quantity ? item.unit : ""}</strong> {item.name}</li>)}</ul>
+        <ul className="list-disc space-y-3 pl-5 marker:text-brand">{ingredients.map((item,i) => <li key={i}><strong className="text-accent">{item.quantity}{item.quantity && item.unit !== item.quantity ? item.unit : ""}</strong> {item.name}</li>)}</ul>
       </section>
       <section><h2 className="mb-4 text-2xl font-black text-accent">Modo de preparo</h2>
         <ol className="list-decimal space-y-5 pl-5 marker:font-black marker:text-brand">{recipe.steps.map(step => <li key={step.position} className="whitespace-pre-line">{step.instruction}</li>)}</ol>
