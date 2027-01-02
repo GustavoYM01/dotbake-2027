@@ -10,6 +10,7 @@ import { requireUser } from "@/features/auth/session";
 import { recipePhotos } from "./server/recipe-photos";
 import { recipeData } from "./server/recipe-data";
 import { photoPaths } from "./photos";
+import { recipePath } from "./recipe-path";
 import { parseRecipe } from "./validation";
 
 export async function changeRecipe(form: FormData) {
@@ -20,7 +21,7 @@ export async function changeRecipe(form: FormData) {
 
   const photos = recipePhotos(authorId, log);
   let previous: string[] = [];
-  let savedId = id;
+  let url = "/minhas-receitas";
   try {
     const current = id ? await prisma.recipe.findFirst({
       where: { id, authorId }, select: { updatedAt: true, imageUrl: true, isPublic: true },
@@ -51,7 +52,7 @@ export async function changeRecipe(form: FormData) {
             steps: { deleteMany: {}, ...data.steps },
           } })
         : await prisma.recipe.create({ data: { ...data, authorId, slug: randomUUID() } });
-      savedId = saved.id;
+      url = recipePath(saved, "/minhas-receitas");
     }
   } catch (error) {
     await photos.rollback();
@@ -62,5 +63,5 @@ export async function changeRecipe(form: FormData) {
   revalidatePath("/receita/[id]", "page");
   revalidatePath("/receitas", "layout");
   revalidatePath("/minhas-receitas", "layout");
-  return { url: deleting ? "/minhas-receitas" : "/minhas-receitas/" + savedId };
+  return { url };
 }

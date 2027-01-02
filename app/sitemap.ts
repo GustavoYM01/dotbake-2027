@@ -7,9 +7,9 @@ import { recipeUrl, site } from "@/features/recipes/server/web";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await io();
   const recipes = await prisma.recipe.findMany({
-    where: webVisibility, select: { id: true, updatedAt: true },
+    where: webVisibility, select: { id: true, title: true, updatedAt: true },
   });
   return [{ url: site }, ...recipes.map(recipe => ({
-    url: recipeUrl(recipe.id), lastModified: recipe.updatedAt,
+    url: recipeUrl(recipe), lastModified: recipe.updatedAt,
   }))];
 }

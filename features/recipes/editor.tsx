@@ -1,5 +1,6 @@
 "use client";
 
+import { recipePath } from "./recipe-path";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useRecipeSubmit } from "./useHooks/use-recipe-submit";
@@ -12,7 +13,7 @@ import { panel, primary, secondary } from "./ui";
 
 export function Editor({ recipe }: { recipe?: RecipeDraft }) {
   const { busy, submit, clearError } = useRecipeSubmit();
-  const back = recipe ? "/minhas-receitas/" + recipe.id : "/minhas-receitas";
+  const back = recipe ? recipePath(recipe, "/minhas-receitas") : "/minhas-receitas";
 
   return <form noValidate onSubmit={submit} onInput={clearError} className="mx-auto max-w-4xl space-y-6 font-extrabold">
     <Link href={back} className="inline-flex items-center gap-2 text-accent"><ArrowLeft size={18}/>Voltar</Link>

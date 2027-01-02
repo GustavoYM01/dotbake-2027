@@ -6,7 +6,7 @@ type Recipe = NonNullable<Awaited<ReturnType<typeof findRecipe>>>;
 export function RecipeSchema({ recipe }: { recipe: Recipe }) {
   const data = {
     "@context": "https://schema.org", "@type": "Recipe",
-    name: recipe.title, url: recipeUrl(recipe.id), description: recipe.description || undefined,
+    name: recipe.title, url: recipeUrl(recipe), description: recipe.description || undefined,
     author: { "@type": "Person", name: recipe.author.name },
     image: recipe.imageUrl ? [imageUrl(recipe.id)] : undefined,
     datePublished: recipe.publishedAt?.toISOString(),
